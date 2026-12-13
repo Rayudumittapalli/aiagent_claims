@@ -1,0 +1,230 @@
+<title>Insurance Claims Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one wide flowchart left-to-right, two branches dropping down, a short rules strip underneath */
+:root {
+  --bg: #f3f6f6;
+  --surface: #ffffff;
+  --ink: #14211f;
+  --muted: #5b6b69;
+  --line: #c9d4d3;
+  --llm: #0f7c74;      /* LLM steps */
+  --llm-bg: #e3f3f1;
+  --py: #3c5a85;       /* Python steps */
+  --py-bg: #e6ecf5;
+  --ok: #1e8a4c;  --ok-bg: #dff3e6;
+  --bad: #c2362f; --bad-bg: #fbe3e1;
+  --wait: #b26a00; --wait-bg: #fcefd8;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1615; --surface: #16211f; --ink: #e6efed; --muted: #93a6a3; --line: #2e3d3b;
+  --llm: #4cc7bb; --llm-bg: #12302d; --py: #8fb0e3; --py-bg: #1a2638;
+  --ok: #5fd08d; --ok-bg: #153523; --bad: #f07a72; --bad-bg: #3a1c1a; --wait: #f0b14f; --wait-bg: #3a2a10;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0e1615; --surface: #16211f; --ink: #e6efed; --muted: #93a6a3; --line: #2e3d3b;
+  --llm: #4cc7bb; --llm-bg: #12302d; --py: #8fb0e3; --py-bg: #1a2638;
+  --ok: #5fd08d; --ok-bg: #153523; --bad: #f07a72; --bad-bg: #3a1c1a; --wait: #f0b14f; --wait-bg: #3a2a10;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 40px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--llm); margin: 0 0 6px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 3.6vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.dot { width: 10px; height: 10px; border-radius: 3px; }
+.dot.llm { background: var(--llm); } .dot.py { background: var(--py); }
+
+.board { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow-x: auto; }
+.board svg { display: block; min-width: 980px; width: 100%; height: auto; }
+
+/* SVG styling via tokens */
+.n-llm rect.box { fill: var(--llm-bg); stroke: var(--llm); }
+.n-py  rect.box { fill: var(--py-bg);  stroke: var(--py); }
+rect.box { stroke-width: 1.5; }
+.tag  { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; }
+.n-llm .tag { fill: var(--llm); } .n-py .tag { fill: var(--py); }
+.ttl  { font-family: var(--display); font-weight: 600; font-size: 16px; fill: var(--ink); }
+.sub  { font-family: var(--body); font-size: 12px; fill: var(--muted); }
+.src rect { fill: var(--bg); stroke: var(--line); stroke-dasharray: 4 3; }
+.src text { font-family: var(--body); font-size: 12.5px; fill: var(--ink); font-weight: 500; }
+.code .card { fill: var(--surface); stroke: var(--py); stroke-width: 1.5; }
+.code .bar { fill: var(--py-bg); }
+.code .cap { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; fill: var(--py); }
+.code text { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
+.code .k { fill: var(--py); } .code .v { fill: var(--ink); } .code .n { fill: var(--llm); } .code .kw { fill: var(--llm); } .code .c { fill: var(--wait); font-style: italic; }
+.flow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.flow.ok { stroke: var(--ok); } .flow.bad { stroke: var(--bad); } .flow.wait { stroke: var(--wait); }
+.ah { fill: var(--muted); } .ah.ok { fill: var(--ok); } .ah.bad { fill: var(--bad); } .ah.wait { fill: var(--wait); }
+.blabel { font-family: var(--body); font-size: 12px; font-weight: 600; }
+.blabel.bad { fill: var(--bad); } .blabel.wait { fill: var(--wait); } .blabel.ok { fill: var(--ok); }
+.out rect { stroke-width: 1.5; }
+.out text { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .08em; }
+.out.ok rect { fill: var(--ok-bg); stroke: var(--ok); } .out.ok text { fill: var(--ok); }
+.out.bad rect { fill: var(--bad-bg); stroke: var(--bad); } .out.bad text { fill: var(--bad); }
+.out.wait rect { fill: var(--wait-bg); stroke: var(--wait); } .out.wait text { fill: var(--wait); }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.note { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.note h2 { font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.formula { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.35; margin: 0 0 8px; }
+.formula .op { color: var(--py); }
+.example { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.example b { color: var(--ink); font-weight: 600; }
+.fields { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.fields li { font-size: 13px; padding: 3px 9px; border-radius: 6px; background: var(--py-bg); color: var(--ink); }
+.rules { margin: 0; padding-left: 18px; color: var(--muted); }
+.rules li + li { margin-top: 2px; }
+.rules b { color: var(--ink); font-weight: 600; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Prompt Engineering Assignment</p>
+      <h1>AI-Assisted Insurance Claims Processing</h1>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <span class="chip"><span class="dot llm"></span>LLM step</span>
+      <span class="chip"><span class="dot py"></span>Python step</span>
+    </div>
+  </header>
+
+  <div class="board">
+    <svg viewBox="0 0 1214 636" role="img" aria-label="Flowchart: claim email goes through extraction, missing-info check, classification, policy verification, payout calculation and a customer email, ending as Approved, Rejected or Pending.">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah ok" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah bad" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="a-wait" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah wait" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <g transform="translate(150,0)">
+      <!-- Input: policy dict structure -->
+      <g class="code">
+        <rect class="card" x="436" y="14" width="380" height="188" rx="10"/>
+        <path class="bar" d="M436,24 a10,10 0 0 1 10,-10 h360 a10,10 0 0 1 10,10 v14 h-380 z"/>
+        <text class="cap" x="452" y="31">POLICY DICTIONARIES · 4 policies</text>
+        <text x="452" y="58"><tspan class="v">insurance_policies</tspan> = {</text>
+        <text x="452" y="73" xml:space="preserve">  <tspan class="k">"Home Insurance"</tspan>: {</text>
+        <text x="452" y="88" xml:space="preserve">    <tspan class="k">"covered_claim_categories"</tspan>: [...],</text>
+        <text x="452" y="103" xml:space="preserve">    <tspan class="k">"coverage_limits"</tspan>: {...},</text>
+        <text x="452" y="118" xml:space="preserve">    <tspan class="k">"deductible"</tspan>: <tspan class="n">5000</tspan>,</text>
+        <text x="452" y="133" xml:space="preserve">    <tspan class="k">"exclusions"</tspan>: [...],</text>
+        <text x="452" y="148" xml:space="preserve">    <tspan class="k">"claim_requirements"</tspan>: [...]</text>
+        <text x="452" y="163" xml:space="preserve">  },</text>
+        <text x="452" y="178" xml:space="preserve">  <tspan class="k">"Vehicle Insurance"</tspan>: {...},  <tspan class="c"># + Medical, Life</tspan></text>
+        <text x="452" y="193">}</text>
+      </g>
+      <path class="flow" d="M626,202 V236" marker-end="url(#a)"/>
+
+      <g transform="translate(0,100)">
+      <!-- Main row: y 140..236, w 140, gap 36 -->
+      <g class="n-llm"><rect class="box" x="22" y="140" width="152" height="96" rx="12"/>
+        <text class="tag" x="36" y="166">TASK 1</text><text class="ttl" x="36" y="192">Extract details</text><text class="sub" x="36" y="215">LLM + Pydantic</text></g>
+
+      <g class="n-py"><rect class="box" x="198" y="140" width="152" height="96" rx="12"/>
+        <text class="tag" x="212" y="166">TASK 2</text><text class="ttl" x="212" y="192">Check missing</text><text class="sub" x="212" y="215">6 mandatory fields</text></g>
+
+      <g class="n-llm"><rect class="box" x="374" y="140" width="152" height="96" rx="12"/>
+        <text class="tag" x="388" y="166">TASK 3</text><text class="ttl" x="388" y="192">Classify type</text><text class="sub" x="388" y="215">Zero-shot vs few-shot</text></g>
+
+      <g class="n-llm"><rect class="box" x="550" y="140" width="152" height="96" rx="12"/>
+        <text class="tag" x="564" y="166">TASK 4</text><text class="ttl" x="564" y="192">Verify policy</text><text class="sub" x="564" y="215">Coverage, exclusions</text></g>
+
+      <g class="n-py"><rect class="box" x="726" y="140" width="152" height="96" rx="12"/>
+        <text class="tag" x="740" y="166">TASK 5</text><text class="ttl" x="740" y="192">Compute payout</text><text class="sub" x="740" y="215">Python only, no LLM</text></g>
+
+      <g class="n-llm"><rect class="box" x="902" y="140" width="152" height="96" rx="12"/>
+        <text class="tag" x="916" y="166">TASK 6</text><text class="ttl" x="916" y="192">Approval email</text><text class="sub" x="916" y="215">RTCO prompt</text></g>
+
+      <!-- Main arrows -->
+      <path class="flow" d="M174,188 H194" marker-end="url(#a)"/>
+      <path class="flow ok" d="M350,188 H370" marker-end="url(#a-ok)"/>
+      <path class="flow" d="M526,188 H546" marker-end="url(#a)"/>
+      <path class="flow ok" d="M702,188 H722" marker-end="url(#a-ok)"/>
+      <path class="flow" d="M878,188 H898" marker-end="url(#a)"/>
+      <text class="blabel ok" x="362" y="130" text-anchor="middle">all present</text>
+      <text class="blabel ok" x="714" y="130" text-anchor="middle">covered</text>
+
+      <!-- Branch: missing info (from Task 2) -->
+      <path class="flow wait" d="M274,236 V316" marker-end="url(#a-wait)"/>
+      <text class="blabel wait" x="284" y="282">something missing</text>
+      <g class="n-llm"><rect class="box" x="198" y="320" width="152" height="96" rx="12"/>
+        <text class="tag" x="212" y="346">TASK 3</text><text class="ttl" x="212" y="372">Follow-up email</text><text class="sub" x="212" y="395">Ask for all 6 fields</text></g>
+
+      <!-- Branch: excluded (from Task 4) -->
+      <path class="flow bad" d="M626,236 V316" marker-end="url(#a-bad)"/>
+      <text class="blabel bad" x="636" y="282">exclusion / not covered</text>
+      <g class="n-llm"><rect class="box" x="550" y="320" width="152" height="96" rx="12"/>
+        <text class="tag" x="564" y="346">TASK 6</text><text class="ttl" x="564" y="372">Rejection email</text><text class="sub" x="564" y="395">With the reason</text></g>
+
+      <!-- Outcomes -->
+      <path class="flow wait" d="M274,416 V466" marker-end="url(#a-wait)"/>
+      <path class="flow bad" d="M626,416 V466" marker-end="url(#a-bad)"/>
+      <path class="flow ok" d="M978,236 V466" marker-end="url(#a-ok)"/>
+
+      <g class="out wait"><rect x="198" y="470" width="152" height="44" rx="22"/><text x="274" y="497" text-anchor="middle">PENDING</text></g>
+      <g class="out bad"><rect x="550" y="470" width="152" height="44" rx="22"/><text x="626" y="497" text-anchor="middle">REJECTED</text></g>
+      <g class="out ok"><rect x="902" y="470" width="152" height="44" rx="22"/><text x="978" y="497" text-anchor="middle">APPROVED</text></g>
+      </g>
+      </g>
+
+      <!-- Input: emails (left of Task 1) -->
+      <g class="src">
+        <rect x="16" y="268" width="118" height="40" rx="8"/>
+        <text x="75" y="293" text-anchor="middle">10 claim emails</text>
+      </g>
+      <path class="flow" d="M134,288 H168" marker-end="url(#a)"/>
+
+      <!-- Output of Task 1: Pydantic schema (mandatory fields only) -->
+      <g class="code">
+        <rect class="card" x="16" y="14" width="300" height="148" rx="10"/>
+        <path class="bar" d="M16,24 a10,10 0 0 1 10,-10 h280 a10,10 0 0 1 10,10 v14 h-300 z"/>
+        <text class="cap" x="32" y="31">TASK 1 OUTPUT · Pydantic model</text>
+        <text x="32" y="58" xml:space="preserve"><tspan class="kw">class</tspan> <tspan class="v">ClaimDetails</tspan>(BaseModel):</text>
+        <text x="32" y="73" xml:space="preserve">  <tspan class="k">customer_name</tspan>: str | None</text>
+        <text x="32" y="88" xml:space="preserve">  <tspan class="k">policy_number</tspan>: str | None</text>
+        <text x="32" y="103" xml:space="preserve">  <tspan class="k">event_date</tspan>: str | None</text>
+        <text x="32" y="118" xml:space="preserve">  <tspan class="k">event_description</tspan>: str | None</text>
+        <text x="32" y="133" xml:space="preserve">  <tspan class="k">loss_damage_details</tspan>: str | None</text>
+        <text x="32" y="148" xml:space="preserve">  <tspan class="k">claimed_amount</tspan>: float | None</text>
+      </g>
+      <path class="flow" d="M248,240 V166" marker-end="url(#a)"/>
+      <text class="blabel" x="256" y="205" style="fill: var(--muted)">returns</text>
+    </svg>
+  </div>
+
+  <section class="notes">
+    <div class="note">
+      <h2>Payout rule (Task 5)</h2>
+      <p class="formula">Payout = min(Eligible Loss, Coverage Limit) <span class="op">−</span> Deductible</p>
+      <p class="example">Home claim: <b>₹85,000</b> loss, ₹5,00,000 limit, ₹5,000 deductible → <b>₹80,000</b></p>
+    </div>
+    <div class="note">
+      <h2>Mandatory fields (Task 2)</h2>
+      <ul class="fields">
+        <li>Customer name</li><li>Policy number</li><li>Event date</li>
+        <li>Event description</li><li>Loss / damage</li><li>Claim amount</li>
+      </ul>
+      <ul class="rules">
+        <li><b>Never invent</b> details the customer did not give.</li>
+        <li><b>Python does the maths</b>, not the LLM.</li>
+      </ul>
+    </div>
+  </section>
+</div>

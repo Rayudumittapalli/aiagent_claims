@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>ClaimCheck Architecture — Squad 21</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0e1729; --panel:#121e33; --panel2:#16253f; --line:#24365a;
+    --ink:#eef3fb; --muted:#a9b8d0; --faint:#7e90b0;
+    --teal:#2dd4bf; --teal-dim:#0f3d3a; --amber:#fbbf24; --red:#fb7185; --green:#34d399;
+    --blue:#60a5fa; --violet:#a78bfa;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,input{min-height:40px;font:inherit}
+  button{cursor:pointer}
+  a{color:var(--teal)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+  /* ---------- top strip ---------- */
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+  .brand{font-weight:900;letter-spacing:-.02em;font-size:1.05rem}
+  .brand span{color:var(--teal)}
+  .brand small{display:block;font-weight:600;color:var(--faint);font-size:.72rem;letter-spacing:.04em}
+  nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  nav a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:8px 11px;border-radius:999px;border:1px solid transparent}
+  nav a:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:52px 0 34px;background:radial-gradient(720px 340px at 18% -60px,rgba(45,212,191,.14),transparent 65%),radial-gradient(640px 320px at 88% -40px,rgba(96,165,250,.12),transparent 65%)}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--teal);letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
+  h1{font-size:clamp(2rem,5.4vw,3.4rem);line-height:1.06;letter-spacing:-.03em;margin:0 0 16px;font-weight:900;max-width:18ch}
+  h1 em{font-style:normal;color:var(--teal)}
+  .lede{font-size:clamp(1rem,2.2vw,1.18rem);color:var(--muted);max-width:62ch;margin:0 0 24px}
+  .lede strong{color:var(--ink)}
+  .answers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 6px}
+  .answer{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;text-decoration:none;color:var(--ink);display:block}
+  .answer:hover{border-color:var(--teal)}
+  .answer .n{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:.8rem;font-weight:600}
+  .answer h3{margin:6px 0 6px;font-size:1.02rem;letter-spacing:-.01em}
+  .answer p{margin:0;color:var(--muted);font-size:.9rem}
+  .hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .chip{font-size:.8rem;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--bg2)}
+  .chip b{color:var(--ink)}
+
+  section{padding:44px 0 8px;scroll-margin-top:64px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+  .sec-num{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-weight:600;font-size:.95rem}
+  h2{font-size:clamp(1.5rem,3.6vw,2.1rem);letter-spacing:-.025em;margin:0;font-weight:850}
+  .sec-sub{color:var(--muted);max-width:68ch;margin:6px 0 22px}
+  h3{letter-spacing:-.01em}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h3{margin:0 0 8px;font-size:1.02rem}
+  .card p{margin:0;color:var(--muted);font-size:.94rem}
+  .card p+p{margin-top:8px}
+  .card .tag{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:10px}
+  ul.tight{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:.94rem}
+  ul.tight li{margin:5px 0}
+  ul.tight b, .card p b{color:var(--ink)}
+
+  .pain{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .pain .card{border-top:3px solid var(--amber)}
+  .scope{margin-top:14px;background:var(--teal-dim);border:1px solid #175e57;border-radius:var(--radius);padding:16px 20px;color:#c9f5ee;font-size:.95rem}
+  .scope b{color:#fff}
+
+  /* verdict pills */
+  .verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+  .verdict{border-radius:var(--radius);padding:18px;border:1px solid var(--line);background:var(--panel)}
+  .verdict .pill{display:inline-block;font-weight:800;font-size:.92rem;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .v-yes .pill{background:rgba(52,211,153,.16);color:var(--green);border:1px solid rgba(52,211,153,.45)}
+  .v-no .pill{background:rgba(251,113,133,.13);color:var(--red);border:1px solid rgba(251,113,133,.45)}
+  .v-maybe .pill{background:rgba(251,191,36,.13);color:var(--amber);border:1px solid rgba(251,191,36,.45)}
+  .verdict p{margin:0;color:var(--muted);font-size:.92rem}
+
+  /* ---------- architecture ---------- */
+  .lane{margin:18px 0}
+  .lane-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .lane-head h3{margin:0;font-size:1rem}
+  .lane-head .when{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--teal);border:1px solid #175e57;background:var(--teal-dim);padding:3px 10px;border-radius:999px}
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:nowrap}
+  .node{flex:1 1 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;min-width:0;transition:border-color .35s,background .35s,transform .35s}
+  .node .kind{font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:6px}
+  .kind-code{color:var(--blue)} .kind-agent{color:var(--violet)} .kind-tool{color:var(--teal)} .kind-data{color:var(--amber)} .kind-ui{color:var(--green)}
+  .node h4{margin:0 0 5px;font-size:.94rem;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .node p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.45}
+  .node code{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--ink);background:var(--bg2);padding:1px 5px;border-radius:5px}
+  .arrow{align-self:center;flex:0 0 26px;text-align:center;color:var(--faint);font-size:1rem}
+  .node.lit{border-color:var(--teal);background:var(--panel2);transform:translateY(-3px)}
+  .arch-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
+  .btn{background:var(--teal);color:#04211d;border:0;border-radius:999px;padding:10px 20px;font-weight:800;font-size:.92rem}
+  .btn:hover{background:#5eead4}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:700;font-size:.92rem}
+  .btn-ghost:hover{border-color:var(--teal)}
+  #archCaption{color:var(--muted);font-size:.92rem;min-height:1.5em;margin:8px 0 0}
+  #archCaption b{color:var(--ink)}
+
+  .steps{counter-reset:step;margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+  .steps li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px 14px 58px;position:relative;color:var(--muted);font-size:.94rem}
+  .steps li::before{counter-increment:step;content:counter(step);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--teal-dim);border:1px solid #175e57;color:var(--teal);font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+  .steps b{color:var(--ink)}
+  .steps code{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--teal)}
+
+  /* policies table */
+  .policies{display:grid;gap:10px;margin-top:16px}
+  .policy{display:grid;grid-template-columns:52px 1.4fr .7fr 2fr;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+  .policy .pid{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal);font-size:1rem}
+  .policy h4{margin:0;font-size:.96rem}
+  .policy .excess{font-family:"IBM Plex Mono",monospace;font-size:.86rem;color:var(--amber)}
+  .policy p{margin:0;color:var(--muted);font-size:.88rem}
+
+  /* ---------- demo UI mock ---------- */
+  .demo{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0d0d0f;display:grid;grid-template-columns:272px 1fr;min-height:560px}
+  .demo-side{background:#141416;border-right:1px solid #26262a;padding:22px 18px}
+  .demo-side label{font-size:.82rem;color:#c9c9ce;display:block;margin-bottom:8px;font-weight:600}
+  .demo-side select{width:100%;background:#1e1e21;color:#f2f2f4;border:1px solid #3a3a40;border-radius:10px;padding:10px 12px;font-size:.9rem}
+  .policy-card{margin-top:14px;background:#1a1a1d;border:1px solid #2c2c31;border-radius:12px;padding:13px 14px;font-size:.84rem;color:#b9b9c0}
+  .policy-card b{color:#fff;display:block;font-size:.9rem;margin-bottom:4px}
+  .policy-card .ex{color:var(--amber);font-family:"IBM Plex Mono",monospace;font-size:.8rem}
+  .demo-side h4{color:#f2f2f4;margin:24px 0 10px;font-size:.95rem}
+  .try{display:block;width:100%;text-align:center;background:#1e1e21;color:#ececef;border:1px solid #3a3a40;border-radius:10px;padding:11px 12px;margin-bottom:10px;font-size:.87rem;line-height:1.4}
+  .try:hover{border-color:var(--teal);color:#fff}
+  .demo-main{padding:30px 34px 22px;display:flex;flex-direction:column}
+  .demo-main h3{margin:0;font-size:1.7rem;letter-spacing:-.02em;color:#fff}
+  .demo-main h3 .bars{display:inline-block;vertical-align:-3px;margin-right:10px}
+  .workflow-line{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:#8e8e96;margin:10px 0 22px;line-height:1.7}
+  .chat{flex:1;display:flex;flex-direction:column;gap:14px}
+  .msg-user{align-self:flex-end;background:#232327;border:1px solid #333338;color:#f2f2f4;border-radius:14px 14px 4px 14px;padding:11px 15px;max-width:85%;font-size:.93rem}
+  .msg-user b{color:var(--teal)}
+  .msg-agent{align-self:stretch;background:#151517;border:1px solid #2a2a2f;border-radius:14px;padding:16px 18px}
+  .run-steps{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:7px}
+  .run-steps li{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:#9a9aa2;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+  .run-steps li.show{opacity:1;transform:none}
+  .run-steps li b{color:#e8e8ec;font-weight:600}
+  .run-steps .ok{color:var(--green)}
+  .answer-card{border-top:1px solid #2a2a2f;padding-top:14px;opacity:0;transition:opacity .35s}
+  .answer-card.show{opacity:1}
+  .answer-card .outcome{font-weight:850;font-size:1.05rem;margin:0 0 8px}
+  .outcome.yes{color:var(--green)} .outcome.no{color:var(--red)} .outcome.maybe{color:var(--amber)}
+  .answer-card p{margin:0 0 10px;color:#d6d6db;font-size:.94rem}
+  .citation{background:#101014;border:1px solid #2c2c31;border-left:3px solid var(--teal);border-radius:8px;padding:10px 14px;font-size:.87rem;color:#c9c9ce;margin-bottom:10px}
+  .citation b{color:#fff}
+  .answer-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.8rem;color:#9a9aa2}
+  .answer-meta span{border:1px solid #333338;border-radius:999px;padding:4px 11px}
+  .answer-meta b{color:#f2f2f4}
+  .next-steps{margin:12px 0 0;padding-left:18px;color:#c9c9ce;font-size:.9rem}
+  .next-steps li{margin:4px 0}
+  .disclaimer{font-size:.76rem;color:#7c7c84;margin-top:14px}
+  .chat-empty{color:#6d6d75;font-size:.93rem;margin:auto 0;text-align:center;padding:30px 10px}
+  .chat-input{display:flex;gap:10px;margin-top:20px}
+  .chat-input input{flex:1;background:#1e1e21;border:1px solid #3a3a40;border-radius:12px;color:#f2f2f4;padding:12px 16px;font-size:.93rem;min-width:0}
+  .chat-input button{background:#2c2c31;color:#fff;border:1px solid #3a3a40;border-radius:12px;padding:0 18px;font-weight:700}
+  .chat-input button:hover{border-color:var(--teal)}
+  .demo-note{color:var(--faint);font-size:.85rem;margin-top:12px}
+
+  /* ---------- talk track ---------- */
+  .slide{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:12px}
+  .slide-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+  .slide-head .no{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-weight:600;font-size:.85rem}
+  .slide-head h3{margin:0;font-size:1.08rem}
+  .slide-head .time{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--amber);border:1px solid rgba(251,191,36,.4);padding:3px 10px;border-radius:999px}
+  .show-line{color:var(--faint);font-size:.86rem;margin:0 0 12px}
+  .show-line b{color:var(--muted)}
+  .say{border-left:3px solid var(--teal);padding:4px 0 4px 16px;margin:0;color:#dbe6f5;font-size:.97rem}
+  .say p{margin:0 0 10px}
+  .say p:last-child{margin-bottom:0}
+  .talk-tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 22px;align-items:center}
+  #copyStatus{color:var(--teal);font-size:.88rem;font-weight:600}
+
+  details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;padding:14px 0;font-size:.98rem;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--teal);font-size:1.25rem;font-weight:600;flex:0 0 auto}
+  details[open ] summary::after{content:"–"}
+  details .qa{color:var(--muted);font-size:.94rem;padding-bottom:16px}
+  details .qa b{color:var(--ink)}
+  details .qa code{font-family:"IBM Plex Mono",monospace;font-size:.83rem;color:var(--teal)}
+
+  .checklist{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .checklist li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px 12px 44px;position:relative;color:var(--muted);font-size:.94rem}
+  .checklist li::before{content:"";position:absolute;left:15px;top:15px;width:16px;height:16px;border:2px solid var(--faint);border-radius:4px}
+  .checklist b{color:var(--ink)}
+  .checklist code{font-family:"IBM Plex Mono",monospace;font-size:.83rem;color:var(--teal)}
+
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--faint);font-size:.86rem}
+  footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+
+  @media (max-width:860px){
+    .answers,.pain,.verdicts,.grid3{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+    .flow{flex-direction:column}
+    .arrow{transform:rotate(90deg);flex-basis:24px}
+    .demo{grid-template-columns:1fr;min-height:0}
+    .demo-side{border-right:0;border-bottom:1px solid #26262a}
+    .demo-main{padding:24px 18px 18px}
+    .policy{grid-template-columns:44px 1fr;row-gap:6px}
+    .policy .excess{grid-column:2}
+    .policy p{grid-column:2}
+    nav{display:none}
+    .hero{padding-top:36px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .node,.run-steps li,.answer-card{transition:none}
+    .run-steps li{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">Claim<span>Check</span><small>SQUAD 21 · INSURANCE · SESSION 13</small></div>
+    <nav aria-label="Sections">
+      <a href="#problem">1 · Problem</a>
+      <a href="#agent">2 · Agent</a>
+      <a href="#architecture">3 · Architecture</a>
+      <a href="#demo">Demo UI</a>
+      <a href="#talk">Talk track</a>
+      <a href="#qa">Q&amp;A prep</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="kicker">Tonight · 8–10 minutes · three answers</p>
+    <h1>“Am I covered?” — answered in plain English, <em>with the clause cited.</em></h1>
+    <p class="lede">ClaimCheck is Squad 21’s insurance agent. A policyholder picks their login, describes what happened in their own words, and gets a straight answer — <strong>likely covered, likely not covered, or needs human review</strong> — backed by the exact policy clause, the excess, and the next steps. Before they lodge anything.</p>
+    <div class="answers">
+      <a class="answer" href="#problem"><span class="n">01</span><h3>The problem we picked</h3><p>People can’t tell whether a claim is covered until after they lodge it — the answer is buried in policy wording.</p></a>
+      <a class="answer" href="#agent"><span class="n">02</span><h3>The agent we’re building</h3><p>A coverage-checking agent over car and home policies that cites its evidence and drafts the claim — never decides it.</p></a>
+      <a class="answer" href="#architecture"><span class="n">03</span><h3>How it will actually work</h3><p>Streamlit UI, FastAPI, one LangChain agent with four tools, RAG over Chroma — deterministic code around the agent.</p></a>
+    </div>
+    <div class="hero-meta">
+      <span class="chip"><b>5</b> synthetic policies · car + home, no health</span>
+      <span class="chip"><b>4</b> tools the agent must actually call</span>
+      <span class="chip"><b>15</b> eval cases with expected clause + excess</span>
+      <span class="chip"><b>0</b> answers without a citation</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ================= 1 PROBLEM ================= -->
+<section id="problem">
+  <div class="sec-head"><span class="sec-num">01</span><h2>The problem we picked</h2></div>
+  <p class="sec-sub">Something happens — a car is hit in a car park, a pipe bursts, a phone is stolen. The first question is never “how do I fill in the form?” It is <b>“am I even covered for this?”</b> Today, answering that one question is harder than it should be.</p>
+  <div class="pain">
+    <div class="card"><span class="tag">Pain 1 · The wording</span><h3>The answer is buried</h3><p>Cover, exclusions and excess sit in different sections of a long policy document, written in insurer language. The clause that decides your claim — say, <b>theft only from a locked vehicle</b> — is one line among hundreds.</p></div>
+    <div class="card"><span class="tag">Pain 2 · The guesswork</span><h3>People lodge blind</h3><p>So people either lodge claims that were never covered and wait weeks for a rejection, or don’t claim at all for damage that <b>was</b> covered. Both outcomes cost the customer and the insurer.</p></div>
+    <div class="card"><span class="tag">Pain 3 · The call centre</span><h3>The same question, on repeat</h3><p>“Is this covered? What’s my excess? What documents do I need?” — asked on every call, answered by searching the same wording by hand, with no consistent citation to show the customer.</p></div>
+  </div>
+  <div class="scope"><b>Our scope, deliberately narrow:</b> car and home insurance only — no health. Five synthetic policies, no real insurer names, no real customer data. We are not building a claims decision-maker; we are building the step <b>before</b> the claim, where a cited, plain-English answer saves everyone time.</div>
+</section>
+
+<!-- ================= 2 AGENT ================= -->
+<section id="agent">
+  <div class="sec-head"><span class="sec-num">02</span><h2>The agent we’re building</h2></div>
+  <p class="sec-sub">ClaimCheck is a <b>coverage-checking agent</b>. The user selects who they are from a dropdown — each login is locked to one policy — then just describes what happened. The agent works out what it still needs to know, looks up the policy, and answers in a fixed, checkable format.</p>
+
+  <div class="verdicts">
+    <div class="verdict v-yes"><span class="pill">Likely covered</span><p>A retrieved clause covers this event. The answer quotes it, states the excess, and offers a draft First Notice of Loss (FNOL).</p></div>
+    <div class="verdict v-no"><span class="pill">Likely not covered</span><p>A retrieved exclusion applies — for example theft from an unlocked vehicle. The answer says so plainly, with the clause, instead of letting the user lodge and wait.</p></div>
+    <div class="verdict v-maybe"><span class="pill">Needs human review</span><p>The facts or the wording are ambiguous — flood or storm surge? The agent escalates with the relevant clause cited. It never guesses a decision.</p></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <span class="tag">What every answer contains</span>
+      <h3>Same shape, every time</h3>
+      <ul class="tight">
+        <li><b>Outcome</b> — exactly one of the three wordings above. “Likely” is deliberate: the insurer decides, not us.</li>
+        <li><b>Why</b> — two or three sentences in plain English.</li>
+        <li><b>Citation</b> — policy, clause number, and the exact sentence relied on. No citation, no answer.</li>
+        <li><b>Excess</b> — the dollar amount for that event, from the policy, not from memory.</li>
+        <li><b>Next steps</b> — photos, police report for theft, don’t repair before inspection.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag">The four tools</span>
+      <h3>The agent must call tools, not improvise</h3>
+      <ul class="tight">
+        <li><b><span class="mono">search_policy</span></b> — semantic search over the policy clauses in Chroma, filtered to the logged-in user’s policy only.</li>
+        <li><b><span class="mono">get_excess</span></b> — the excess for this policy and event type, with its clause.</li>
+        <li><b><span class="mono">check_documents</span></b> — what evidence this kind of claim needs.</li>
+        <li><b><span class="mono">draft_fnol</span></b> — a structured First Notice of Loss draft the user reviews. There is no “submit claim” button.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ARCHITECTURE ================= -->
+<section id="architecture">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Solution architecture — how it will actually work</h2></div>
+  <p class="sec-sub">We are reusing the pattern TrendyTech taught us in ClaimSense Insights — the same Streamlit layout, the same idea of <b>one agent inside a fixed workflow of deterministic code</b> — and pointing it at policy documents instead of a claims database. The agent is the only step allowed to be creative; everything around it is code that checks its work.</p>
+
+  <div class="arch-controls">
+    <button class="btn" id="playArch" type="button">▶ Walk through it step by step</button>
+    <span style="color:var(--faint);font-size:.88rem">Highlights each component in the order a question flows through it.</span>
+  </div>
+  <p id="archCaption" aria-live="polite"></p>
+
+  <div class="lane">
+    <div class="lane-head"><h3>Offline — preparing the policies</h3><span class="when">RUN ONCE · RE-RUN ONLY WHEN A POLICY CHANGES</span></div>
+    <div class="flow" id="flowOffline">
+      <div class="node" data-cap="<b>Five synthetic policy files</b> in <code>data/policies/</code> — P1 to P5, car and home only, each with the same headings: Cover, Exclusions, Excess, Limits, Definitions. Same structure means predictable retrieval.">
+        <span class="kind kind-data">Data</span><h4>5 policy documents</h4><p>P1–P5 Markdown files in <code>data/policies/</code>. Synthetic, invented clause numbers, no real insurer.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node" data-cap="<b>Parent–child chunking:</b> the parent is a whole section, the child is one clause. We retrieve the precise clause and cite it inside its section — that is what makes citations exact instead of vague.">
+        <span class="kind kind-code">Code · ingest</span><h4>Chunk by clause</h4><p>Parent = section, child = clause (300–500 tokens). Metadata on every chunk: <code>policy_id</code>, section, <code>clause_id</code>, type.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node" data-cap="<b>Embeddings</b> turn each clause into a vector so search works on meaning — “phone stolen from my unlocked car” finds the theft exclusion even though the words differ.">
+        <span class="kind kind-code">Code · ingest</span><h4>Embed</h4><p>OpenAI <code>text-embedding-3-small</code> (proposed — confirmed at first build, then frozen).</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node" data-cap="<b>Chroma, persistent on disk.</b> Chosen over FAISS for one decisive reason: native metadata filtering. The agent must only ever retrieve from the logged-in user’s policy, and Chroma enforces that filter itself.">
+        <span class="kind kind-data">Vector store</span><h4>Chroma</h4><p>Collection <code>claimcheck_policies</code>, persisted in <code>data/chroma_db/</code>. ~150–200 chunks total.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lane">
+    <div class="lane-head"><h3>Online — answering one question</h3><span class="when">EVERY MESSAGE · STREAMED TO THE UI STEP BY STEP</span></div>
+    <div class="flow" id="flowOnline">
+      <div class="node" data-cap="<b>Streamlit UI, same layout as ClaimSense:</b> “Log in as” dropdown on the left, “Try these” example questions under it, chat in the centre. Picking a user locks the session to that user’s one policy.">
+        <span class="kind kind-ui">UI · Streamlit</span><h4>User dropdown + chat</h4><p>Log in as a demo policyholder, click a “Try these” prompt or type what happened.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node" data-cap="<b>FastAPI is the boundary.</b> Streamlit never calls the LLM directly. <code>POST /chat</code> receives the message; the <code>policy_id</code> comes from the login session on the server side — the LLM cannot change it, exactly like the role in ClaimSense.">
+        <span class="kind kind-code">Code · FastAPI</span><h4>load_policy</h4><p><code>GET /policies</code> · <code>POST /chat</code> · <code>POST /claim/draft</code>. Policy scope locked in code, not in the prompt.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node" data-cap="<b>The one agent step.</b> A LangChain agent on GPT-6 Luna reads the incident, asks one follow-up if a key detail is missing, otherwise decides which tools to call and in what order. A tool-call limit caps the loop.">
+        <span class="kind kind-agent">Agent · LangChain</span><h4>coverage_agent</h4><p>GPT-6 Luna. Plans the lookup, calls tools, or asks for the one missing detail. Loop is capped.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node" data-cap="<b>Tools do the looking up.</b> <code>search_policy</code> runs similarity search in Chroma with the <code>policy_id</code> metadata filter and returns the top 5 clauses with scores. <code>get_excess</code> returns the excess and its clause. Weak matches are treated as “not stated in this policy”, never stretched into an answer.">
+        <span class="kind kind-tool">Tools</span><h4>search_policy · get_excess</h4><p>Top-5 clauses from <b>that policy only</b>, plus the excess. Then <code>check_documents</code> / <code>draft_fnol</code> if covered.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node" data-cap="<b>The agent is never trusted.</b> Plain code verifies the answer before the user sees it: every citation must be a clause that was actually retrieved, from the right policy, and the outcome must be one of the three allowed wordings. Anything unsupported becomes “Needs human review”.">
+        <span class="kind kind-code">Code · guardrail</span><h4>check_evidence</h4><p>Citations verified against retrieved clauses. Outcome must match the fixed wording. Fail → human review.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node" data-cap="<b>Structured output, then logging.</b> The answer and FNOL draft come back as validated JSON — outcome, citation, excess, next steps — and every call logs tokens and cost, so we can prove what each answer cost to produce.">
+        <span class="kind kind-code">Code · output</span><h4>format_and_log</h4><p>Answer card + FNOL draft as structured JSON. Tokens and USD cost logged on every call.</p>
+      </div>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li><b>User logs in.</b> The dropdown selects a demo policyholder; code maps them to exactly one <code>policy_id</code> (P1–P5). That scope lives in the session, outside the LLM’s reach.</li>
+    <li><b>User describes the incident</b> in plain words — “My car was hit in a car park, rear bumper cracked.” Streamlit sends the message to FastAPI <code>POST /chat</code>.</li>
+    <li><b>Agent checks completeness.</b> If when / where / what is missing, it asks <b>one</b> follow-up question and calls no tools yet. It does not guess.</li>
+    <li><b>Agent searches the policy.</b> <code>search_policy</code> embeds the question, Chroma returns the top 5 clauses <b>filtered to that policy</b>, with clause numbers and scores.</li>
+    <li><b>Agent gets the excess</b> via <code>get_excess</code> for that event type — the figure comes from the policy data, never from the model’s memory.</li>
+    <li><b>Code checks the evidence.</b> Citations must match retrieved clauses from the right policy; the outcome must be one of the three fixed wordings. If the policy doesn’t state it, the answer is “Not stated in this policy.”</li>
+    <li><b>Answer card is shown</b> — outcome, plain-English why, quoted clause, excess, next steps, disclaimer — with the workflow steps streamed above it, just like ClaimSense.</li>
+    <li><b>FNOL draft on request.</b> If likely covered, <code>draft_fnol</code> + <code>check_documents</code> produce a structured draft for the user to review and copy. Nothing is submitted; a human reviews next. Tokens and cost are logged for the call.</li>
+  </ol>
+
+  <h3 style="margin:34px 0 4px">The five policies behind the dropdown</h3>
+  <p class="sec-sub" style="margin-bottom:6px">Each demo login holds one of these. All synthetic, all amounts invented for the demo, clause numbers fixed so every citation in our evals can be checked.</p>
+  <div class="policies">
+    <div class="policy"><span class="pid">P1</span><h4>Motor Comprehensive — Standard</h4><span class="excess">$650 excess</span><p>Accidental damage (4.2), theft (4.3), hail &amp; storm (4.4), windscreen (4.5). Excludes theft from an unlocked vehicle (5.1), wear and tear (5.2), unlisted drivers under 25 (5.3).</p></div>
+    <div class="policy"><span class="pid">P2</span><h4>Motor Third Party Property</h4><span class="excess">$500 excess</span><p>Damage you cause to someone else’s property only (3.1). No cover for your own car (3.2), no theft, no hail.</p></div>
+    <div class="policy"><span class="pid">P3</span><h4>Home Building Only</h4><span class="excess">$750 excess</span><p>Building damage — fire and storm (4.1), burst pipe (4.2). Contents not covered (5.1); flood in the first 72 hours excluded (5.2).</p></div>
+    <div class="policy"><span class="pid">P4</span><h4>Home Contents Only</h4><span class="excess">$500 excess</span><p>Contents — fire and storm (4.1), theft from a locked home (4.2), burst pipe (4.3). Building not covered; theft from an unlocked home excluded (5.2).</p></div>
+    <div class="policy"><span class="pid">P5</span><h4>Home Building + Contents Combined</h4><span class="excess">$750 / $500 excess</span><p>P3 building cover and P4 contents cover in one policy, with the same exclusions. Burst-pipe water damage is the demo case (4.2).</p></div>
+  </div>
+
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><span class="tag">Why Chroma, not FAISS</span><h3>Filtering is the feature</h3><p>The corpus is tiny (~150–200 chunks), so FAISS’s speed buys nothing. Chroma filters by <code class="mono">policy_id</code> natively and persists to disk built-in — the two things this design actually depends on.</p></div>
+    <div class="card"><span class="tag">Why an agent, not plain RAG</span><h3>It decides what to look up</h3><p>A fixed RAG pipeline retrieves once and answers. Our agent can ask a clarifying question, search again with better words, fetch the excess, and only then answer — and it must show its tool calls.</p></div>
+    <div class="card"><span class="tag">How we’ll prove it works</span><h3>15 eval cases</h3><p>Each case fixes the expected outcome, clause and excess in advance — pass means all three match with no invented clause. E01–E05 run first; the full 15 are the Week 2 eval report.</p></div>
+  </div>
+</section>
+
+<!-- ================= DEMO UI ================= -->
+<section id="demo">
+  <div class="sec-head"><span class="sec-num">UI</span><h2>The UI — same shell as ClaimSense, our agent inside</h2></div>
+  <p class="sec-sub">This is the exact layout we’re adopting from TrendyTech’s simple agent UI: <b>“Log in as” dropdown → “Try these” prompts → chat</b>, with the workflow steps streamed above each answer. The only change is who logs in: instead of staff roles, each login is a demo policyholder locked to one policy. Try it — switch the user and watch the prompts, policy card and answers change.</p>
+
+  <div class="demo" role="region" aria-label="ClaimCheck demo interface">
+    <aside class="demo-side">
+      <label for="userSelect">Log in as</label>
+      <select id="userSelect"></select>
+      <div class="policy-card" id="policyCard"></div>
+      <h4>Try these</h4>
+      <div id="tryList"></div>
+    </aside>
+    <div class="demo-main">
+      <h3><span class="bars" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="2" y="10" width="7" height="18" rx="2" fill="#34d399"/><rect x="12" y="16" width="7" height="12" rx="2" fill="#fb7185"/><rect x="22" y="4" width="7" height="24" rx="2" fill="#60a5fa"/></svg></span>ClaimCheck</h3>
+      <p class="workflow-line">Workflow: 1. load_policy · code → 2. coverage_agent · AGENT → 3. search_policy · tool → 4. get_excess · tool → 5. check_evidence · code → 6. format_and_log · code</p>
+      <div class="chat" id="chat">
+        <p class="chat-empty" id="chatEmpty">Pick a “Try these” question on the left,<br>or describe what happened below.</p>
+      </div>
+      <form class="chat-input" id="chatForm">
+        <input id="chatInput" type="text" placeholder="Describe what happened — e.g. my car was hit in a car park" autocomplete="off" aria-label="Describe what happened">
+        <button type="submit" aria-label="Send">↑</button>
+      </form>
+    </div>
+  </div>
+  <p class="demo-note">Interactive mock for tonight’s presentation — answers are scripted from our 15 eval cases so every clause and excess shown is the one the real agent will be tested against. The Week 1 build puts this same screen in Streamlit (<span class="mono">streamlit run app.py</span>), with the steps streaming from FastAPI as each node finishes.</p>
+</section>
+
+<!-- ================= TALK TRACK ================= -->
+<section id="talk">
+  <div class="sec-head"><span class="sec-num">PPT</span><h2>Slide plan + exactly what to say</h2></div>
+  <p class="sec-sub">Seven slides, about nine and a half minutes — inside the 8–10 minute slot, with the demo doing the heavy lifting. Each slide below says what to show and gives the words to say. Read the quoted lines as-is or in your own voice; the facts, clause numbers and timings are the parts to keep exact.</p>
+  <div class="talk-tools">
+    <a class="btn" href="data:application/octet-stream;base64,UEsDBBQAAAAIAAxejF1Yi+qvGgIAAMMUAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbM2YS3PaQAzH7/0UHl986OAlaZukHUwOfZz6yAzpB9jYArbd16wWGr59ZRMYD5MEO+xOfAHESn/9LDOSzOT6XslkDQ6F0UV2lo+zBHRpKqEXRfb79tvoKkvQc11xaTQU2QYwu56+mdxuLGBCwRqLdOm9/cQYlktQHHNjQdPJ3DjFPZluwSwv//IFsPPx+IKVRnvQfuRrjXQ6+QJzvpI++XpPXzcg6Z3QafJ561enKlJurRQl93TM1ro6SDIy87kooTLlSlFIbh0gvTfuSpIpSMrNwHu6MEzZo0n/WFgcZBWqpm4OHo9xILEf6UMpcopsfHApLL4lhycy1CdPJ3iI+0W30IkKkhvu/E+uyItRMW6cscjIP39e5XhBoQaqoBpZkgTnBeyZn81dGgf9k+9qVEd3zGitZ9p4wB8c6VZj2zg7+fIPfk8t7U5MM0kn2Poch6iRfhnQ+dCA3g0N6P3QgD4MDehiaECXrwdUBzYdMDTCXrgLwS4uBsReW3Ghj8FgXbPvfGNWHttG8D7Y0n4x03iIUEOsVPChEYAp+NwIwBR8dARgCj49AjAFHyABmILPkABMVwNk+vjaTLu9v2XE6Znd9n7cLiMYZdvHLitImyBOp+5DEKcv9yGI04X7EMTpuX0I4nTYPgRx+ukxAs/vJMz8RkLwhbwlfZRiCQq2r6e3hEamR8bTW0CnjGsB/6I8+OyFdwSs+Q9y+h9QSwMEFAAAAAgADF6MXfENN+wAAQAA4QIAAAsAAABfcmVscy8ucmVsc62Sz04DIRCH7z4F2QunLttqjDFlezEmvRlTH2CE6S51gQlMTfv2ool/arZNDz3C/PjmG2C+2PlBvGPKLgYtp3UjBQYTrQudli+rx8mdFJkhWBhiQC33mOWivZo/4wBczuTeURYFErKuema6VyqbHj3kOhKGUlnH5IHLMnWKwLxBh2rWNLcq/WVU7QFTLK2u0tJOK7HaE57Djuu1M/gQzdZj4JEW/xKFDKlD1hURK0qYy+ZXui7kSo0Lzc4XOj6s8shggUFxv/WvAdzwa2OjeUqxhH5q9YawOyZ0fVkhExNOqPTHxA7ziNZn4tQN3VzyyXDHGCza00pA9G2kDn5m+wFQSwMEFAAAAAgADF6MXYsU/ON5AQAA2wIAABEAAABkb2NQcm9wcy9jb3JlLnhtbI2SzU7DMBCE7zxF1EtOqeMWSomSIAHiBBJSi0DcjL1NDYlt2dumeXucpE356YFbVjP7aTyb9HpXlcEWrJNaZSEdx2EAimshVZGFz8v7aB4GDpkSrNQKsrABF17nZyk3CdcWnqw2YFGCCzxIuYSbbLRGNAkhjq+hYm7sHcqLK20rhn60BTGMf7ICyCSOZ6QCZIIhIy0wMgNxtEcKPiDNxpYdQHACJVSg0BE6puToRbCVO7nQKd+clcTGwEnrQRzcOycHY13X43raWX1+Sl4fHxbdUyOp2qo4jPJU8AQllkC6T7d5/wCO/cAtMNTWD77ET2hqbYXrJQGOW2nQHyMvQIFlCCLYOH+NwDS41ioyBncp+eVtSSVz+OgPt5Igbpp8gbCF4JYp1aTkr9xuWNjK9u457RzDmO5b7JP6AP71Sd/VQXmZ3t4t70f5JKbTKKbR5HIZXyX0PKGztzbdj/0jsNoH+D/xIrmYfyMeAF1+7uGFto3vjvz5H/MvUEsDBBQAAAAIAAxejF2e0I557wEAAG0EAAAQAAAAZG9jUHJvcHMvYXBwLnhtbJ1UwY7TMBC9I/EPlk9waJNChVDlZgVdrXqgNFKzy3mwJ42FY0e26W75eiYJyaZQIUFO7808vRnP2BE3T7VhJ/RBO7vmi3nKGVrplLbHNb8v7mbvOQsRrALjLK75GQO/yV6+ELl3DfqoMTCysGHNqxibVZIEWWENYU5pS5nS+RoiUX9MXFlqibdOfq/RxuRNmr5L8CmiVahmzWjIe8fVKf6vqXKy7S88FOeG/DJRuAim0DVmC5E8E/HFeRWyVCQ9EB+axmgJkaaR7bT0Lrgysh1IbaMLFcvdI/rcERPJVEvjwEDlO3bXdZft7SxIj2jZoXKP7NVy9fa1SK4IRQ4ejh6aqmtlwsTBaIVd9BcSn13sAz0QW60U2mfdBRe73cbopksMUBwkGNzQeLISTECyHgNii9CuPgftSXmKqxPK6DwL+gctf8nZVwjYDnXNT+A12Mh7WU86bJoQfVbQwsh75B2cyqZYL9u99OCvwt6rOx0rdDQY/qFEer1EMh6T8OUA+hL7klYSr8xjMZ1H1wOfdLnvLia7Poih3m8VdmDhiG1iRBtXN2DPFBrRJ22/hfumcLcQcdjiZVAcKvCo6FmMWx4DYksNe0P6j9R9e+hLPtKwqcAeUQ0WfybaB/PQ/z2yxXKe0tc9jCHW3vfhWWc/AVBLAwQUAAAACAAMXoxdB3Sra10CAAB0DQAAFAAAAHBwdC9wcmVzZW50YXRpb24ueG1s7ZfdjqIwFMfv9yma3nixcaCIgEacZGdjsombmNF5gA4clUwppK2uztNvi1WKZpJ5AO56+j9f/XFoYPZ8Khk6gpBFxdMBefIHCHhW5QXfpYO3zWKYDJBUlOeUVRzSwRnk4Hn+Y1ZPawESuKJKRyKdhcspTfFeqXrqeTLbQ0nlU1UD19q2EiVV2hQ7Lxf0n85eMi/w/cgracGxjRffia+22yKD31V2KHX5SxIBrOlD7otaXrPV38nmnqLbkqRHWB/eJahFxZVMMcGIHlT1UpUmSK6KTB30IsU+nmsekuV/qVQg/uRLqe52UJGnOCBhHCajKEwwElOzoxWCvfnM+yK8u74kGUdOdGyiu3LsyJNHuVPbf9Qnrk4e9Mh39eBRJ64+etQDVw/bw7tHXX+i7KSBB2RCoskYo+yc4igZJ76vy6tzDSmWmQDg4cmW4JUCaeNuniZsQsLQGI1XDlt6YGoDJ7VWZwbzGTV7q5Wwq9eVQIzq2cfAh2/rpj3XhR0ZqbVPScXSPHhE2Y6nmGGkfTb0ff2Z4nAcB6a6UKxxAbrkv8RHM0BmTLk1tbTXpfS7sDrwTBnd6ULqTCQxeT5AcAPD9xtdVqzIFwVjjWEmG16YQEeqq6kTsS13vJqqDbctzTS7nyUfMmU86RTonQD0ImTyTshki+PV4PBuPCyaoEVzhdDzCVo+o5bPZSx7Phcolk/Y8iGjmEQ9oCsVC2jsAEqCJOkBXalYQFELKAiSyO8BXalYQLEDKA5H/R19o2IBJS0gQ6e/pG9ULKCJAygax/0lfaPSfMo+fmJ63X+l+X9QSwMEFAAAAAgADF6MXdJn5JhWAQAAKwgAAB8AAABwcHQvX3JlbHMvcHJlc2VudGF0aW9uLnhtbC5yZWxzvdXNTsMwDADgO09R9dITTbt/0LpdENIOSIiNB8hat4tokygOg709EQzWVpvFIdoxjuN8shp3vvxs6mAPBoWSWZTGSRSAzFUhZJVFr5vH21kUoOWy4LWSkEUHwGi5uJm/QM2tO4M7oTFwRSRm4c5afc8Y5jtoOMZKg3Q7pTINt25pKqZ5/sYrYIMkmTDTrhEuOjWDVZGFZlWkYbA5aPhPbVWWIocHlb83IO2ZKxjWooAnjhaMK8tNBTYLW8FORhq7+iE7zxr4ZGkjpLtwDda6tuOJ1tvoJ6bxVshLwqFfIeCzUbpjO4aoNo18IvYCPnqIvxCFGPtEWHcWToDv5U+Q/F4mXg18W8PaHmpotaIVpCBT7++p95KOUbIbM58IqSxg/1G3gp0MknV3pd4MKESaXEkxJBX+5+55xYhUeB2zhGJMKryOUkIxIRVeZymhmP4qWOcfv/gCUEsDBBQAAAAIAAxejF1cnEcURAEAAIkCAAARAAAAcHB0L3ByZXNQcm9wcy54bWy1kstOwzAQRfdI/EPkvWs7SfNSkyppgoTEggV8gJU4raX4Idt9IMS/E0IKFDbdsJvR6N45dzSr9UkM3oEZy5XMAVlg4DHZqo7LbQ6en+5gAjzrqOzooCTLwQuzYF3c3qx0pg2zTDrqRumj8UYjaTOag51zOkPItjsmqF0ozeQ465UR1I2t2aLO0OO4QAzIxzhCgnIJZr25Rq/6nresVu1ejACfJoYNE4ndcW3Pbvoat585LpCKMSQ7uQfr5srbG56D1yaONk0aljDCwQaGJPRhlTYVjGoSxBgTXPrx24eahFnHbUtNdy/oljUddzV19AxHwj94grdGWdW7RavEnBNpdWRGKz5FJXi+14EOOcAAFSs0wV0y1gEpceSXME6TEoaBn8KyqmtYVWWyjCIfLwn+YmQ93Q9uYqw1/y889H1N9Pt7indQSwMEFAAAAAgADF6MXWczJo2bAQAAggMAABEAAABwcHQvdmlld1Byb3BzLnhtbI1TwU7jMBC9r8Q/WL6DkwhCiZpyQXBBWqSGvRtnmho5tuVxS8vX7yRuaQs9cJs343l+b8ae3m96w9YQUDtb8/wq4wyscq22Xc1fm8fLCWcYpW2lcRZqvgXk97OLP1NfrTV8vARGBBYrWfNljL4SAtUSeolXzoOl2sKFXkaCoRNtkB9E3BtRZFkpeqkt3/WH3/S7xUIreHBq1YONiSSAkZHE41J73LP537D5AEg0Y/epJCMx/iN3NUfTNstV/2alNkOGz8i4HUhG+BIGTDzRBWifYREZftIYb8oi4+K41jg/lu6uy3IsiZ88aHQLB6jmpk2IoZW+cU9BtzWnDSX49+0dVES6blSldmfXMsyVNLDP4wBmU1nhhg0rLq45I5o8G2VQensmLb76fOWC7rRlm5pf5jd5wdl2iChI59RBcbciA88Yv2JGvTRi2oYLn5x5R2qLvNzNJh1Jyclkf++BRBzPIGk6nZB1EbCBTTwa2tE4vxknZ+eMn6bPG89G09l3x+KshI7WNPdS0Utnippv6TEQgdruw8SSvs/sP1BLAwQUAAAACAAMXoxdkwptdSEGAADnHQAAFAAAAHBwdC90aGVtZS90aGVtZTEueG1s7VlNb9s2GL4P2H8gdG9l2VbqBHWK2LHbrU0bJG6HHmmJlthQokDSSXwb2uOAAcO6YZcBu+0wbCvQArt0vyZbh60D+hf26sMyZdOJ02ZbgdYHm6Se9/uDpHz12nHE0CERkvK4bTmXaxYiscd9Ggdt6+6gf6llIalw7GPGY9K2JkRa1zY//OAq3lAhiQgC+lhu4LYVKpVs2Lb0YBnLyzwhMTwbcRFhBVMR2L7AR8A3Yna9VluzI0xjC8U4ArZ3RiPqETRIWVqbU+Y9Bl+xkumCx8S+l0nUKTKsf+CkP3Iiu0ygQ8zaFsjx+dGAHCsLMSwVPGhbtexj2ZtX7ZKIqSW0Gl0/+xR0BYF/UM/oRDAsCZ1+c/3Kdsm/nvNfxPV6vW7PKfllAOx5YKmzgG32W05nylMD5cNF3t2aW2tW8Rr/xgJ+vdPpuOsVfGOGby7gW7W15la9gm/O8O6i/p2tbnetgndn+LUFfP/K+lqzis9AIaPxwQI6jWcZmRIy4uyGEd4CeGuaADOUrWVXTh+rZbkW4Qdc9AGQBRcrGiM1ScgIe4DrYkaHgqYC8AbB2pN8yZMLS6ksJD1BE9W2Pk4wVMQM8ur5j6+eP0Wvnj85efjs5OEvJ48enTz82UB4A8eBTvjy+y/+/vZT9NfT714+/sqMlzr+958+++3XL81ApQNffP3kj2dPXnzz+Z8/PDbAtwQe6vABjYhEt8kR2uMR2GYQQIbifBSDEFOdYisOJI5xSmNA91RYQd+eYIYNuA6pevCegC5gAl4fP6govB+KsaIG4M0wqgB3OGcdLow23Uxl6V4Yx4FZuBjruD2MD02yu3Px7Y0TSGdqYtkNSUXNXQYhxwGJiULpM35AiIHsPqUVv+5QT3DJRwrdp6iDqdElAzpUZqIbNIK4TEwKQrwrvtm5hzqcmdhvk8MqEqoCMxNLwipuvI7HCkdGjXHEdOQtrEKTkvsT4VUcLhVEOiCMo55PpDTR3BGTiro3oXuYw77DJlEVKRQ9MCFvYc515DY/6IY4Sow60zjUsR/JA0hRjHa5MirBqxWSziEOOF4a7nuUqPPV9l0ahOYESZ+MhakkCK/W44SNMImLJl9p1xGN3/fulXv3lqDG4pnv2Mtw8326y4VP3/42vY3H8S6Bynjfpd936XexSy+r54vvzbN2bOuH7oxNtPQEPqKM7asJI7dk1sglmOf3YTGbZETlgT8JYViIq+ACgbMxElx9QlW4H+IExDiZhEAWrAOJEi7hmmEt5Z3dVSnYnK250wsmoLHa4X6+3NAvniWbbBZIXVAjZbCqsMaVNxPm5MAVpTmuWZp7qjRb8ybUDcLpawVnrZ6LhkTBjPip33MG07D8iyFyalqMQuwTw7Jmn9P4V7zpnkuJi3FybcHJ9mI1sbg6Q0dta92tuxbycNK2RnBsgmGUAD+ZdhrMgrhteSo38OxanLN43ZxVTs1dZnBFRCKk2sYyzKmyR9PXKvFM/7rbTP1wMQYYmslqWjRazv+ohT0fWjIaEU8tWZlNi2d8rIjYD/0jNGRjsYdB72aeXT6V0Onr04mA3G4WiVct3KI25l/fFDWDWRLiIttbWuxzeDYudchmmnr2Et1f05TGBZrivrumpJkL59OGn92eYBcXGKU52ra4UCGHLpSE1OsL2PczWaAXgrJIVUIsfRmd6koOZ30r55E3uSBUezRAgkKnU6EgZFcVdp7BzKnr2+OUUdFnSnVlkv8OySFhg7R611L7LRROu0nhiAw3HzTbVF3DoP8WH1yar7XxzAQ1z7P5NbWmr20F62+mwiobsCaubra47i7deea32gRuGSj9gsZNhcdmx9MB34Poo3KfR5CIl1pF+ZWLQ9C5pRmXsvqvTkGtJfG+yLOj5uzGEmefLu71ne0afO2e7mp7sURt7R6SzRb+lOLDByB7G643Y5avyARm+WBXZAYPuT8phkzmLSF3xLSls3iPjBD1j6dhnfNo8a9PuZnv5QJS20vCxtmEBX62iZTE9bOJS4rpHa8kzm5xJgZsJjnH51EuW2TpKRa/ictWUN7sMmP2ruqyFQL1Gi5Tx6e7rPCUbUo8cqwE7k7/xoL8tWcpu/kPUEsDBBQAAAAIAAxejF3Y/Y2PpQAAALYAAAATAAAAcHB0L3RhYmxlU3R5bGVzLnhtbA3MSQ6CMBhA4b2Jd2j+fS1DUSQUwiArd+oBKpQh6UBooxLj3WX58pIvzT9KopdY7GQ0A//gARK6Nd2kBwaPe4NjQNZx3XFptGCwCgt5tt+lPHFPeXOrFFfr0KZom3AGo3NzQohtR6G4PZhZ6O31ZlHcbbkMpFv4e9OVJIHnHYnikwbUiZ7BN6qCIKK0wKfL5YhpSANcejTGcVTW1bmp/SosfkCyP1BLAwQUAAAACAAMXoxdpi2iNe4GAADSLgAAIQAAAHBwdC9zbGlkZU1hc3RlcnMvc2xpZGVNYXN0ZXIxLnhtbO1a727jNhL/fk8h6D7kw8EriSL1x1iniJ11b4F0GzTpA9ASbetCSzqKTpM9FNh36Bv0Ldr7do+yT3JDSrRkx4kTrNOu7wwsLGo4Gs7Mb2ZITvbtN3cLbt0yUWVFPjjx3rgnFsuTIs3y2eDkx+txLzqxKknzlPIiZ4OTe1adfHP6l7dlv+Lpd7SSTFggIq/6dGDPpSz7jlMlc7ag1ZuiZDnMTQuxoBJexcxJBf0JRC+4g1w3cBY0y+3me/Gc74vpNEvYeZEsFyyXtRDBOJWgfjXPyspIK58jrRSsAjH66zWVTsG+5Iqn6jmZ1b8/sKmVpXcD23NdDzhoX0tmIy6sW8oH9mTm2c7pW6dhbkbq46q8FoypUX77rSivykuhV/hweylAJoi0rZwu2MBWAvREw+bUH+mBs/H5zAxp/24qFuoJ7rFAQ9e27tWvo2jsTlpJTUxaajL/fgtvMn+3hdsxCzidRZVVtXIPzUHGnOtMcmZdcpqwecFTiBVvZaHRvSoviuSmsvICbFOuqE1dcdT2q2c5t+R9CWKlEmsbl6hJp6tItd0rmISAsDYXhTjwo3X/RAjFgdvY7XnYd91162m/FJX8lhULSw0GtmCJ1IFAby8qWbMaFq1S1Sgk74ZFeq84J/AEJ0HCwffzQny0Lf4+rwZ27GEMa0v9ojW1LdGdmazNSD4quEaJ5gnIGdiJFFqXHOL7bCmLadZoVC+ppnglr+Q9Z9rsUv1osgCFOIV8t1ne+/HKtqqFHHFG81VYyNMRz5IbSxYWSzNpNXmvYYDqACLVQlIvp0WyPL2kgv6wIblxkfaN8YljAunxcPJX4aSw6kYT2kc0KQfZTWp/SVB5ED3IdZ+IKkwQiQP/64+qFwdSqZC+5auI+cLAUt7TcVWtBZZjVltb0nvhklcsKfLU4uyW8WeIRy8Ufz3PxPOl+y+UPi6WQs6fLR6/VHw23Sp93ymNTUqfU7m+Qfj7SOlUgnUfIRconzapjb4ktQOfwL+N1Eae769S2w+Ih8jXn9lr+4XTTWY9vuWeih3KZxAVXCubsqkCXbnTU/7QkBQ8S8cZ51uOQfKuPh3JLJc1JSTtVrpirt9aOY5ZSQ8bRepxR0Ed3VOe6iD6FxmOzs7diPTeRWdBL4ow6Q3P8bveaIhHozOXxOMR/tk2MQGRJrMFG2ezpWDfL2sonpMUnoNCx/PbhJiqk+G+U4KYlBgXhSqC3aTA+0iKKSCuYfznkgpYoUkM/8WJ4XsIP50ZUUz+pzPDHLa+vtzYb0wGJiavQBdmfVguJhuRSfYRmXCVBNHbghO/ODgDQvz/77L9tYbmqmyPvPE4OD+Le64bjXvREEe9GEEBHwYETssRDqPheFW2KxV5OUTHc6v150+//fXzp9/3UK2d7s0dwgfQb0bWUmRgyHAYB2gUDXtDD497+DwOe2fjgPTGxMd4NIzORv67n1UzwcP9RDDdZ3ifmg6Fhx/0KBZZIoqqmMo3SbFomh1OWfzERFlkut/huU3TREOEkBvHYUi8uMkT0M08tbZO28dIuPiOltZk5sHOLj3w7x2M0hsYTWZI0ZCiIUWDEU0SlkvgaAaGggxlxeMbim8o2FCwoRBDIYYSGArUmDnP8htwhnrY1rTgf68JZlTXGKgSF/S+WMr3aYNEh1L3HTwc4sgPcAy501cU8T71Hny9xkvcDi/awet1eP0dvKjDi3fw+h1esoMXd3iDHbykwxvu4A06vNEO3rDDG+/gjbpYuDuY14AzW8dD4OWdLi2VHqsuxBP7tAX16ZpOrj62J3qoq7qoMnqRD8WN7r+pHmLevMLUHEpEls8ul3ki1Xy9syVD1dfTo8ukKZOrErmanSw/FHl9Oe5UYSjvIPeGifwFFdnZrLdgoVJUF8cpbMMD+2+Lf/S4bPY4ujHBaNPYqzYmkqqRvbV6r3u11PvZAxcvqLiAHRSjWBmW5VCmwVU9QzB3iNf2P0h0t2EwLmAja40+ExnltTMmy9GcCiuBn4H9+dOv9iZU9QHiNaDKH4Mqfwyq/Gmo9BC1cITgfdKFA0UkJIcExy8P4EDRAcCBWjj8Fg7TR+7ggaLgwNMDvVol2yMefosH7uDR9GgPGI8t+eEeAB64xYO0eCCXhPiQ8fjPvw8TDtLCEXTgIB4ODhmOreXqEPAIWjzCDh5x6EVHPP4EPMIWj2jzsHvE44/HI2rxiDt4RFFw4Nv5geIRm4ti52pY9gs5Z2J1UYQvLmvUGuse9t1alvVb5asg2G2JHsKVYvsNzzjh6J/tVy7dSD/65/ErkB96r1QiD81B2+8kXoSi6OigJ24Jeo89OujxY3uI/WONfuocDeoei/RTB9uAhMcivX7S7B4une7fgJzOf0Y//S9QSwMEFAAAAAgADF6MXRnL8fkNAQAAxgcAACwAAABwcHQvc2xpZGVNYXN0ZXJzL19yZWxzL3NsaWRlTWFzdGVyMS54bWwucmVsc8XVTWvDIBgH8Ps+hXjx1BjTNk1LTS9jUNhpdB9A4pMXlqioLcu3n2wwGiiyw8CL4Mvzf34nn+PpcxrRDawbtOKEZTlBoBotB9Vx8n55WVUEOS+UFKNWwMkMjpzqp+MbjMKHGtcPxqEQohzHvffmQKlrepiEy7QBFW5abSfhw9Z21IjmQ3RAizwvqb3PwPUiE50lx/YsGUaX2cBfsnXbDg086+Y6gfIPWlA3DhJexayvPsQK24HnOMvuzxePWBZaYPpYVqSUFTHZOqVsHZNtUso2Mdk2pWwbk5UpZWVMtksp28VkVUpZFZPtU8r2MRnLk361edSWdgxE5wD710HgQy0sVN8nP+uvgy7Gb/0FUEsDBBQAAAAIAAxejF1LiVBXwAMAAK0MAAAiAAAAcHB0L3NsaWRlTGF5b3V0cy9zbGlkZUxheW91dDExLnhtbLVX0ZKbNhR971do6IOfWAEGjD3xZgxeOp3ZZHdqJ+8KyGsmAlFJdux0MpPfaj8nX9IrAV7b66T21HkxIK6Ozj3nCl2/er0pGVpTIQtejXvujdNDtMp4XlRP4967eWpHPSQVqXLCeEXHvS2Vvde3v7yqR5Ll92TLVwoBRCVHZGwtlapHGMtsSUsib3hNK3i34KIkCh7FE84F+QTQJcOe44S4JEVltfPFOfP5YlFkdMqzVUkr1YAIyogC+nJZ1LJDq89BqwWVAGNmH1JS25qOLdBFzQvF6KTK5xsLmXixhjeudQsSZDOWo4qUMPAeQouMMGTiEQiG5nSjTJis54JSfVetfxP1rH4UZvbb9aNARa7RWhQLty/aMNxMMjf4aPpTd0tGm4Uo9RXUQZux5Vhoq3+xHgMSKGsGs+fRbPlwIjZb3p2Ixt0CeG9RnVVD7mU6nnVaFHeXXkdc1vc8+yhRxSExrUOT5y6iSV5f62XridJQFuKiAOcai6xOHR2K9znJ0wKFoTf0nSZ1b+CH/ehQK88JBua91iCIAjfwgmMlZLuE2sQ83+rZH+AKCmhGY4uS9y0zMmJSzdSWUfNQ6x9DSkAwI7DPLFrZ72YWkqVKGCXVzg91m7Ai+4gURzQvFHpDpKICGQlgVwKkpqQMMQNJq/yRCPLHEXJDvTa8O764c/D7PvZf+qgVemQko0vOcqDiXcNSLdyRo7D+5nny+c76wcD7gbGh4w6jn2lsrZVfs52D/9Nozdv4LA+Mxt1qB0u6Fy45oxmHzxSja8rOgPcuhJ8vC3E+ev9C9JSvhFqeDe9fCl8sTqJfe4v53RabEkUPdlb/Gjsrh50kP8NRSNii21POjzcVPlX736n2BRx/Oou/gjiZTJ0osO+iSWhHkR/Y8dS/s5PYT5KJEwzTxP/Snao5pKqKkqbF00rQh5U+JM9zxcXeALv9Z0eAwPU9CTpPUs71Ltx3xb+GKwslGlv+XBEBK3TO/Mfn7hJnrqtI2CkyY0VO0dtV+eFIl+AaukBHCdAnpfF+QtEmbpqG08nQdpwI+tzYj+yhB+Ubh4HnDSN/EMXprmilzrwCdufW6revf//67es/V6hVvN9BwolwL1V7h1aigETieBh6SRTbseuntj8dDuxJGgZ2GvR9P4mjSdK/+6I7UdcfZYKadvf3vGuUXf9Fq1wWmeCSL9RNxsu258Y1/0RFzQvTdrtO2yivif54h67nef3BsLMJuHVXwxY3vbIpESbekPphbYqkNOdcYoZq+F/Q1shzCN77n3H7L1BLAwQUAAAACAAMXoxdgGXhiLcAAAA2AQAALQAAAHBwdC9zbGlkZUxheW91dHMvX3JlbHMvc2xpZGVMYXlvdXQxMS54bWwucmVsc43PvQ7CIBAH8N2nICxMQutgjCntYkwcXIw+wAWuLbEFwqHRt5fRJg6O9/X755ruNU/siYlc8FrUshIMvQnW+UGL2/W43glGGbyFKXjU4o0kunbVXHCCXG5odJFYQTxpPuYc90qRGXEGkiGiL5M+pBlyKdOgIpg7DKg2VbVV6dvg7cJkJ6t5Otmas+s74j926Htn8BDMY0aff0QompzFM1DGVFhIA2bNpfzuL5ZqWSK4ahu1eLf9AFBLAwQUAAAACAAMXoxdAP3sDSoEAAAFEQAAIQAAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQxLnhtbM1YXY7bNhB+7ykI9cFPCvVDSbQRb2DJq6LAZncRbw7AlWhbCCWqJO3YKQLkWu1xcpJSlGR5f9o6gAP4xaKomeE3882QHL99tysZ2FIhC15NR+4bZwRolfG8qFbT0ceH1MYjIBWpcsJ4RaejPZWjd1e/vK0nkuU3ZM83CmgTlZyQqbVWqp5AKLM1LYl8w2ta6W9LLkqi9KtYwVyQz9p0yaDnOCEsSVFZnb44RZ8vl0VG5zzblLRSrRFBGVEavlwXteyt1adYqwWV2ozRfgpJ7Ws6tVShGLWAERNbPeFaV9rzbMFyUJFSTzw0EmDBipyaT7J+EJQ2o2r7m6gX9b0wGrfbewGKvLHQaVqw+9CJwVbJDOAz9VU/JJPdUpTNUwcC7KaWY4F98wubObpTIGsns2E2W9+9Iputr1+Rhv0C8GjRxqsW3Et3POtJINyDVz1eWd/w7JMEFdf+NO637h0kWp+bZ73uop4pYaxZfSSa7/B4ffl6MEIcYKf10nN9B3nB07hEUeQhp/PXRZHjtBLHXstuCbWLeb5vtB/107BCJkyqhdozal7q5sfAEDoYjOiCsWhlf1xYQJYqYZRUh2irq4QV2SegOKB5ocB7IhUVwOSXLi9tsgGhDBRjklb5PRHkwzPLLdjaIO0Rwp6ff2fJ71labB7bNb1zECU3jy1RepHdoHI6Ya4fuWHHmI9xqAvwKWOhpgsfGIsCL3Re5OlJjJnxlrlaFpRE3Ji0L6pcV78ZEraqTOZZxsDmVm92xkBOlx+6AHFd5WnBmHlpNhWaMAG2hOmNYucaRVVUqp2JAucA9SDcvg124GAfHvB1UL0BKgqiJjIXiNcb8PoD3rGL0GXi9Qe8aMB7SMPLA4wGwMERYOxhfJmAgwFwOAD2PBw6lwk4HABHR4Aj5F9ozUUDYDwAbtBeaNHhAfD4CHAYRBdadOO6Hx+dHmc47mV/+v78Ex/1J/6cKAruGcnomrNcg/DPcfLnSnv9RV+xCVv2p7/z38c//IFb1VLfrxsv/gziZDZ3cGBf41loY4wCO56jazuJUZLMnGCcJuhrf1vPtauqKGlarDaC3m2UdSpbLvQi6PoDIxrA+TkJek5Szpt0OGYFnYOVpS4cQ8sfGyL0Cj0z/3Mx+xFmzhuR8HAvbRoocLspH5/FJTjLPZXl2vSrofF+QtImbpqG89nY1ndX3T/HCNtjT6dvHAaeN8YownF6SFrZeF5pdKfm6vdvf/36/dvfZ8hVeNyu6hv3jVTdCGxEoR2J43HoJTi2YxelNpqPI3uWhoGdBj5CSYxniX/9tWl7XTTJBDVt9O9534C76EULXhaZ4JIv1ZuMl10vD2v+mYqaF6add52uATfbt++G2ImCAPsdTRpb/zRoYduMmxRh4j2p77YmSUqz4SZmqi6qVZcjgwg8+v/i6h9QSwMEFAAAAAgADF6MXYBl4Yi3AAAANgEAACwAAABwcHQvc2xpZGVMYXlvdXRzL19yZWxzL3NsaWRlTGF5b3V0MS54bWwucmVsc43PvQ7CIBAH8N2nICxMQutgjCntYkwcXIw+wAWuLbEFwqHRt5fRJg6O9/X755ruNU/siYlc8FrUshIMvQnW+UGL2/W43glGGbyFKXjU4o0kunbVXHCCXG5odJFYQTxpPuYc90qRGXEGkiGiL5M+pBlyKdOgIpg7DKg2VbVV6dvg7cJkJ6t5Otmas+s74j926Htn8BDMY0aff0QompzFM1DGVFhIA2bNpfzuL5ZqWSK4ahu1eLf9AFBLAwQUAAAACAAMXoxdAVfoi20DAACWCwAAIQAAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQyLnhtbLVW0XKbOhB9v1+hoQ9+IgIMDvbU6Rgc7tyZtMnU6QcoIIJagXQl2bXb6Ux/q/2cfkklAY6dpjPOlL4gIVZnd88epH35altTsMFCEtbMR/6ZNwK4yVlBmvv56N1t5sYjIBVqCkRZg+ejHZajVxf/vOQzSYsrtGNrBTREI2do7lRK8RmEMq9wjeQZ47jR30omaqT0q7iHhUAfNXRNYeB5E1gj0jjdfnHKflaWJMdLlq9r3KgWRGCKlA5fVoTLHo2fgsYFlhrG7j4OSe04njvs7r0DrJHY6FffudB55ytagAbVeuGWKIqBJgekrFEayRpIfiswNrNm86/gK34j7L43mxsBSGFwuv0O7D50ZrDdZCfw0fb7fopm21LUZtRkgO3c8RywM09o1vBWgbxdzB9W8+r6Cdu8unzCGvYO4IFTk1Ub3K/pBM4RHf4+qz5eya9Y/kGChul8TPptenuLNmcz8qpjXhkop6fBfISHzmVPltomrNgZJ3d6tItoRqVaqR3F9oWbhw1D6Hgp0rp2cOO+WzlA1iqlGDV7QtRFSkn+ASgGcEEUeI2kwgLYYPRfoCENO8pyZCFxU9wggd4+Qm5Z5DboPkLYU/h7Isc9kZ2awA1FOa4YLXQQwZ/RSortg8kAjHKT8obuqftDho1sLcHyiGHYezty6T/T5QrnTP+jFG8wPQE+eCb8bUXE6ejjZ6JnbC1UdTJ8+Fx4Uj6JPrS2w17bS6TwkbDHQ5wXhdLZfdJnPqKl04ndG07tpT7yTRafoyRdLL04ci/jxcSN4zByk2V46aZJmKYLL5pmafilvz4KnaoiNc7I/Vrg67W5Hk6rig+Dc+iPHyqiAxi+JlFfk4wx8xceViUcoiqlEm1Z/l8joT30lRnwHBqWkUnPyIqSAoM36/ruES/RELzo1klDP0lN8BdEm/pZNlkupq7nxbqhS8LYnQZavskkCoJpHJ7HSbYXrTSZNzq6U7X64+u3Fz++fh9Aq/Cwd9I3wpVU3QysBdGJJMl0EqRx4iZ+mLnhcnruLrJJ5GbROAzTJF6k48svpgfzw1kusO3r/iv6jtAPf+kJa5ILJlmpznJWd80l5OwjFpwR21/6XtcRbpC5GiZ+OPbDIIq7MunY+tFGC9v+0EqEiteIX2+sSGp7z6V2iesGuNPIgwk8aKgvfgJQSwMEFAAAAAgADF6MXYBl4Yi3AAAANgEAACwAAABwcHQvc2xpZGVMYXlvdXRzL19yZWxzL3NsaWRlTGF5b3V0Mi54bWwucmVsc43PvQ7CIBAH8N2nICxMQutgjCntYkwcXIw+wAWuLbEFwqHRt5fRJg6O9/X755ruNU/siYlc8FrUshIMvQnW+UGL2/W43glGGbyFKXjU4o0kunbVXHCCXG5odJFYQTxpPuYc90qRGXEGkiGiL5M+pBlyKdOgIpg7DKg2VbVV6dvg7cJkJ6t5Otmas+s74j926Htn8BDMY0aff0QompzFM1DGVFhIA2bNpfzuL5ZqWSK4ahu1eLf9AFBLAwQUAAAACAAMXoxdi2DtWmMEAABYEQAAIQAAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQzLnhtbM1Y227bNhi+31MI6oWvFFISdQrqFJYcbQPSJKjTB2Ak2hZKHUbSrr2hQF9re5w+yUhKshw3ad3OC3IjUtR/+P4D+fPX6zebkhprwnhRV+ORfQZHBqmyOi+qxXj0/i61wpHBBa5yTOuKjEdbwkdvLn553Zxzml/hbb0ShhRR8XM8NpdCNOcA8GxJSszP6oZU8tu8ZiUW8pUtQM7wRym6pMCB0AclLiqz42fH8NfzeZGRaZ2tSlKJVggjFAsJny+LhvfSmmOkNYxwKUZzP4Qktg0Zm5xkvxGcm4YmZGu5ZJsX0vZsRnOjwqVcmJFMsRuKkDD9lTd3jBA1q9a/smbW3DLNdL2+ZUaRKyEdswm6Dx0ZaJn0BBywL/opPt/MWalG6Q1jMzahaWzVE6g1shFG1i5mw2q2vHmENltePkINegVgT6myqgX3tTlOb85dISgx7J1VPV7eXNXZB25UtbRHmd+at6NobVZjs+xcL5Qos3eD+gj2lfPHPRE4jmu72kSEoB/BA6cEQeAg2Blru74DA+/QZN6pEJu4zreK+16O0lRcZctaZqloZVIuZmJLiZ6vqd0oErqoxiY11VpO5u/kEv9TYoFK570OfIalBzClndqOs53vSWzUQ5vIpBCK5XY0SWW9n5kGL0VCCa52YRQXCS2yD4aoDZIXwniLuSDM0C6Um1dKVNKF1qFFkiq/xQy/O5DcImq0F3rrQR/4p8Pv7sKv3HxLcUaWNZWbwXBOkQnK+6ZUtBnIfyohnAj6gZx/IyE8CO0w+OGEuH86IUrMrvTuKqpcnjRqqgWsruVpCg7SxFFpor1U0yJPC0r1izq/SEKZscZUZt/G1jSiqES7EngQ9ht3R9y+DXJAr+lh1umpMyBFXuDAI+Ha4TPCdQa47gA3shE6Gq7/jHDdAS4a4NpuoFEchxc9I1404PX28IZOGL5IvN6A1x/wOk7owxeJ1x/wBnt4A+Qev92eE28w4A0HvArs8fvtOfGGA95oD6/vBS9zv0VP1nyFXhLsivt/vAOoQqevAPzBHeBn6jzq6/wUC/KgzrunqPO5MHUclpjO+3oPv13wwWNl+UEtBju/zuWNXVnxlxcnkykMPesynPhWGCLPiqfo0kpilCQT6EVpgj71HUAuTRVFSdJisWLkZiXMY8NhAycAtjt4XQI4/d3L62OS1rWK935U0CmiMhesDcsfK8ykhj4y37mK/UhkTusRv/fITO4+YlyvyvsDv3in8IvsfqXoR13j/A9Jm9hp6k8nkQVhKHvyGIVW5Mj0jX3PcaIQBWGc7pKWK8srie7YXP3y+e9XXz7/c4JcBfvdrzx7rrjoZsaKFdKQOI58JwljK7ZRaqFpFFiT1Pes1HMRSuJwkriXn1QXbaPzjBHdmv+e9029jb5q68siYzWv5+Isq8vu/wBo6o+ENXWhfxHYsGvq9Xkd+dBHodv1fRpaP2qwoO3udYZQ9hY3N2udI6U+UBO91BTVokuRgQTs/RK5+BdQSwMEFAAAAAgADF6MXYBl4Yi3AAAANgEAACwAAABwcHQvc2xpZGVMYXlvdXRzL19yZWxzL3NsaWRlTGF5b3V0My54bWwucmVsc43PvQ7CIBAH8N2nICxMQutgjCntYkwcXIw+wAWuLbEFwqHRt5fRJg6O9/X755ruNU/siYlc8FrUshIMvQnW+UGL2/W43glGGbyFKXjU4o0kunbVXHCCXG5odJFYQTxpPuYc90qRGXEGkiGiL5M+pBlyKdOgIpg7DKg2VbVV6dvg7cJkJ6t5Otmas+s74j926Htn8BDMY0aff0QompzFM1DGVFhIA2bNpfzuL5ZqWSK4ahu1eLf9AFBLAwQUAAAACAAMXoxdT8qCHAgEAABoEgAAIQAAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQ0LnhtbO1Y3XLaOBS+36fQuBdcObKNbAxT0sEm3tmZtMkU+gCKLYK3suWVBIHudKavtfs4fZKVhI0hoQW2XOYGC/nTd/6P7fP23aqgYEm4yFk57LhXTgeQMmVZXj4OO5+miR12gJC4zDBlJRl21kR03l3/9rYaCJrd4jVbSKAoSjHAQ2suZTWAUKRzUmBxxSpSqnszxgss1V/+CDOOnxR1QaHnOAEscF5a9Xl+ynk2m+UpGbN0UZBSbkg4oVgq9cU8r0TDVp3CVnEiFI05va+SXFdkaMkndvfwpwUMji/VjmtdK9PTCc1AiQu1MX1iIGalVDTmlqimnBC9Kpe/82pS3XNz4sPynoM80wz1SQvWN2oY3BwyC/js+GOzxIPVjBf6qjwBVkPLscBa/0K9R1YSpJvNtN1N53cHsOn85gAaNgLgjlBt1Ua5l+Z4jTnTXFIC3K1Vjb6iumXpZwFKpuzR5m/M2yI2NutrNW/crqmsxg36JtwVLhpnyVXEsrUW8qCuZhMPqJATuabE/Kn0j1GDK30pVkltkdL+NLGAKGRMCS63DpHXMc3Tz0AyQLJcgvdYSMKBUUaVgKLU3pHGR4aSlNk95vjjM+aNFyujdKMhbFz4Y0d2G0fW2QTuKU7JnNFMKeH9mlvFF1UNmM4sJWnVgn/g2wNZhvyeKg6TPm7gOHq9l3DI6YaBUycS8j2/H3Sfp5OoRfw0ama9pG6tRkZm2r1afy90mgzdAaildwCLdrFei+0ewDq72G6LRS+x7p4OqMX6x7B+iw2OYYMW2zuG7bXY8Bg2bLH9Y9gNAO4HxlRTpdN9Sbdl84vVpTPIFJfYqy7YSNsT6Z4pckJSVmaAkiWhJ9B7Z9JP5zk/nb17JnvCFlzOT6ZH59Lns4Psl+5r6Gd9rXvRvuad39cCFL42ttfG9trYXhvbuY3NbxrbGEuy19XQJV6CM2m9eG9zLvdSPFNfMNqKv/0oHo2d0LdvwlFghyHy7WiMbuw4QnE8cvx+EqOvzQdRpkyVeUGS/HHByd1Cf/OcFhUXej3odtuIKAUuH5OgiUnCmK7C3aj4l4jKTPJNWP5aYK4kNJE58kp9TmQu65Fe45EJzTMCPiyKh2d+CS7hF0EzRX3QNUeeyv8raWM3SYLxqG87TpjYYYRCu++p9I0C3/P6IeqFUbJNWqEtL5V2p+bq92//vPn+7d8L5CrcHQioJ8KtkPUKLHiuDImifuDFYWRHLkpsNO737FES+HbidxGKo3AUd2++6sGCiwYpJ2ZS8UfWzDhc9GLKUeQpZ4LN5FXKinpcAiv2RHjFcjMxcZ16xrHE+tHQCz0PoT7q1WFSujVXoy3cjDtMilD+Hld3S5MkhXnOxWarysvHOkdaCNwZEV3/B1BLAwQUAAAACAAMXoxdgGXhiLcAAAA2AQAALAAAAHBwdC9zbGlkZUxheW91dHMvX3JlbHMvc2xpZGVMYXlvdXQ0LnhtbC5yZWxzjc+9DsIgEAfw3acgLExC62CMKe1iTBxcjD7ABa4tsQXCodG3l9EmDo739fvnmu41T+yJiVzwWtSyEgy9Cdb5QYvb9bjeCUYZvIUpeNTijSS6dtVccIJcbmh0kVhBPGk+5hz3SpEZcQaSIaIvkz6kGXIp06AimDsMqDZVtVXp2+DtwmQnq3k62Zqz6zviP3boe2fwEMxjRp9/RCianMUzUMZUWEgDZs2l/O4vlmpZIrhqG7V4t/0AUEsDBBQAAAAIAAxejF3ppMSP4wQAADYcAAAhAAAAcHB0L3NsaWRlTGF5b3V0cy9zbGlkZUxheW91dDUueG1s7VndkqI4FL7fp6DYC68YCAQI1thTLd1ubVVPd9foPEAaYssOEDaJts7WVM1r7T7OPMkmCKK22jh6sVXrDcRw8uX8fhzJ+w/zLNVmhPGE5r0OeGd1NJJHNE7y517n82hgoI7GBc5jnNKc9DoLwjsfrn55X3R5Gt/hBZ0KTULkvIt7+kSIomuaPJqQDPN3tCC5fDamLMNC/mTPZszwi4TOUtO2LM/McJLr1XrWZj0dj5OI3NBompFcLEEYSbGQ6vNJUvAarWiDVjDCJUy5elMlsShITxcvdDQfvdCHpz90rRRmMzkN9CtpfzRMYy3HmZwIaVZglnCal094MWKEqFE++40Vw+KRlQvuZ49MS2IFUC3UzepBJWYuF5UDc2v5cz3E3fmYZeouvaHNe7qlawt1NdUcmQstWk5GzWw0edghG01ud0ib9Qbm2qbKqqVyr82xa3NGiUiJBlZW1fry4o5GX7iWU2mPMn9p3kpiabO6F5Pa9QpKr92gHprrm/PaWWLep/FCbfIk7+Uk7qZcDMUiJeV4loJKjZiMPy1duzZtbooX6lJKM2ldimUZ6CQ3Pg91jWciTAnOV+4TV2GaRF80QTUSJ0L7iLkgTCtVl0UjERW6KPcoIUkeP2KGP20hLzUqShNre8za4fvd7qzcrmL+mOKITGgaSw3sc0RA+VOXG80b8T2B2JGS0PVlNZW5BlzHBcDZzE5oQQsgtMw6zwl8z95OPV7tsB1hDefRhEq2eNL3BVvLMLsrkzrJY1ngalgCTO8liZlNLmj8q0xfqDR9qs3cSBk5tBvA2qpWqNZrVLtBdRrUAEDYFhWg16hOgwobVOD4wGsN672GhQ2suwaLbIROgXUbWK+BtW3kWafAeg2svwbrQ6d1xHbB+g0samAVZvuQ7YBFDWywBuu5/kkhC/YymtpECqyo60SGU2VcEhzfYLifYTGor16iuZBWbxCZcxqRKT9NcDquaMw+hcZs4EPkuwdozAlcIIujLY+9/aZq2GkfL+3inH1ss4tJ9nHIrlzbRwwHZbeq/aDsVgkflN2qy4OyW8V2UPa/UUHbW4IjtxySiOaxlpIZSVvA20fCjyYJa4/uHIk+oFMmJq3h4bHwyXgn+rm7M3dvdwbP152pBP5ziplMqYrjnOM5zoOuZbsHezXgS+a79GqXXu3Sq/2fezXvUK/mnt6rbVIZPInK9vVrDZVd+rVLv3bp1y792pLb/JrbbrAgG8TmnaNfi4W+/XcUWKd+3zRX7h2ncWnFX24/vL6xkGvcomvPQAi6Rv8G3hphH4bhteUGgxB+q79vx9JUkWRkkDxPGXmYCr1tVIBp+yZwmohIBc4fE1THZECpqsL1qPjniMpYsF1NNHjjg+cxkTmvR4LaI8M0iYl2P82etvyCzuEXnsYSeqdr3viI8lNJG4LBwLu5DgzLQgMD9SEyAlumb99zbTtA0Ef9wSppubI8l9q1zdUf3//+9cf3f86Qq+b62Y58I9xxUY20KUukIf1+4Nkh6ht9AAcGvAl843rgucbAdSAM++g6dG6/qTMiALsRI+XB0+9xfWQF4KtDqyyJGOV0LN5FNKtOv8yCvhBW0KQ8AANWdWQ1w5Jdg8ACLvIdr4qSVK2+l8qay3OrMkNS9hEXD7MyR7LyNReWU0WSP1cp0oiYawd+V/8CUEsDBBQAAAAIAAxejF2AZeGItwAAADYBAAAsAAAAcHB0L3NsaWRlTGF5b3V0cy9fcmVscy9zbGlkZUxheW91dDUueG1sLnJlbHONz70OwiAQB/DdpyAsTELrYIwp7WJMHFyMPsAFri2xBcKh0beX0SYOjvf1++ea7jVP7ImJXPBa1LISDL0J1vlBi9v1uN4JRhm8hSl41OKNJLp21VxwglxuaHSRWEE8aT7mHPdKkRlxBpIhoi+TPqQZcinToCKYOwyoNlW1Venb4O3CZCereTrZmrPrO+I/duh7Z/AQzGNGn39EKJqcxTNQxlRYSANmzaX87i+WalkiuGobtXi3/QBQSwMEFAAAAAgADF6MXS20JvUSAwAAuAgAACEAAABwcHQvc2xpZGVMYXlvdXRzL3NsaWRlTGF5b3V0Ni54bWy1Vt1u2jAUvt9TWNkFV6mTECCgwURCM01qRzXaB/ASA9Ec27MNg02V9lrb4/RJduwQyrpO6gW7iZ3j8/Od7xzn5M3bXc3QlipdCT7uhBdBB1FeiLLiq3Hn7jb3kw7ShvCSMMHpuLOnuvN28uqNHGlWXpG92BgELrgekbG3NkaOMNbFmtZEXwhJOZwthaqJgVe1wqUiX8F1zXAUBH1ck4p7B3v1EnuxXFYFnYliU1NuGieKMmIAvl5XUrfe5Eu8SUU1uHHWf0Iye0nHnqkMo3PO9h5yqmoLwtCbQPbFgpWIkxoEt1YLOTV7ouWtotTu+Padkgt5o5zBh+2NQlVpHRwMPXw4OKjhxsht8BPzVbslo91S1XYFLtBu7AUe2tsntjK6M6hohMWjtFjPn9Et1pfPaOM2AD4JarNqwP2dTuT9wUN4zKrFq+WVKD5rxAXkY9Nv0jtqNDnbVa5PifdaGuwhPg2uW7LMLhXl3gb5BKsTkhHTZmH2jLoXaR8OhgK8jEBbe5T7dwsP6dpkjBJ+JMRMMlYVn5ERiJaVQddEG6qQAwOXAFxadozjyLmkvLwhinx84rlhUTrQLULcUvhvIrstkTNiKLphpKBrwUpAEJ2D09JAyt/gWhC29CAg1D0MzsfxEu6DzeJ7L82msyDp+ZfJtO8nSdzz01l86WdpnGXToDfMs/i+vWElpGqqmubVaqPofGO8l5YqxNEAh93HigCA89ckbmuSC2F74bQq3XNUZWlUU5YvG6IgQluZ8HyVOS8jvZaRBatKij5s6k9PeInPwQtMF3D9LDXRf2jaLMzz/mw69IMggZmXxok/jKB9034vioZJPEjS/Ni02mbOAd1Le/Xhx8/XDz9+naFX8el8gY/9lTaHHdqoChJJ02E/ypLUT8M49+PZcOBP837Pz3vdOM7SZJp1L+/tnArjUaGoG33vy3ZohvFfY7OuCiW0WJqLQtSH+Yul+EqVFJUbwWFwGJpbwsbeIBoE0WBwbGCA1q4OLG5mp+sQpq6JnG9dj9TuY5s5kYRfhEOLPKrgk1+OyW9QSwMEFAAAAAgADF6MXYBl4Yi3AAAANgEAACwAAABwcHQvc2xpZGVMYXlvdXRzL19yZWxzL3NsaWRlTGF5b3V0Ni54bWwucmVsc43PvQ7CIBAH8N2nICxMQutgjCntYkwcXIw+wAWuLbEFwqHRt5fRJg6O9/X755ruNU/siYlc8FrUshIMvQnW+UGL2/W43glGGbyFKXjU4o0kunbVXHCCXG5odJFYQTxpPuYc90qRGXEGkiGiL5M+pBlyKdOgIpg7DKg2VbVV6dvg7cJkJ6t5Otmas+s74j926Htn8BDMY0aff0QompzFM1DGVFhIA2bNpfzuL5ZqWSK4ahu1eLf9AFBLAwQUAAAACAAMXoxd6xefd+YCAABnBwAAIQAAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQ3LnhtbLVV0W6bMBR931cg9pAnaiAkhahJFUiZJnVttLQf4IJJUMH2bCdLNlXqb22f0y/ZtYE0azupD9kLti/3Xt9zztX12fm2rqwNEbJkdNzzTtyeRWjG8pIux73bm9QJe5ZUmOa4YpSMezsie+eTD2d8JKv8Eu/YWlmQgsoRHtsrpfgIIZmtSI3lCeOEwr+CiRorOIolygX+DqnrCvmuO0Q1Lqndxov3xLOiKDMyY9m6JlQ1SQSpsILy5arkssvG35ONCyIhjYn+uyS142Rs31WY3tuWcRMbMHj2BJBniyq3KK7BEBsPbZT8RhCid3TzSfAFnwvje7WZC6vMdWwbY6P2R+uGmiCzQS/Cl90Wj7aFqPUKFFjbse3a1k5/kbaRrbKyxpg9W7PV9Ru+2eriDW/UXYAOLtWomuJew/E7ODOsiDWvcEZWrMqJsLw9wK50yS9Zdi8tygCaZqJBuvdo4OuVr1rqc2Vb8geIiKvChguhXM+1O4a0MzqsS3Y8qm3M8p2+9A5WY8SjSqqF2lXEHLj+FKCgRvFzECfTmRsOnItwOnTCMBg48Sy4cJI4SJKpO4jSJHjo+iEHqKqsSVou14Jcr5WtcwlgBNpgObYJdW4XUHetkopguqdcTTzknyKvr2lWhmwowAhH8zkW+OuLFI0g3IDsEKFOjX9r0u80SRlToMShKv4xVCmUaGT5tsYCbuiU8Y6nzHEZCTpGFlWZE+tqXd+94KV/DF5gFkLqN6nx/0PTJl6aDmfTyHHdECZ0HIRO5EP7xsOB70dhcBrG6b5ppUZOobr39urT46+PT4+/j9Cr6HAswoy6lKrdWWtRApA4joZ+EsZO7AWpE8yiU2eaDgdOOugHQRKH06R/8aDHqxeMMkHMoP6cdyPeC14N+brMBJOsUCcZq9vXAnH2nQjOSvNgeG474je40vJ4fhRFoRe2MkFt3WqqRc24Ny1SiS+YX29Mk8BlIHJiTBxetLZHnl3QwQs5+QNQSwMEFAAAAAgADF6MXYBl4Yi3AAAANgEAACwAAABwcHQvc2xpZGVMYXlvdXRzL19yZWxzL3NsaWRlTGF5b3V0Ny54bWwucmVsc43PvQ7CIBAH8N2nICxMQutgjCntYkwcXIw+wAWuLbEFwqHRt5fRJg6O9/X755ruNU/siYlc8FrUshIMvQnW+UGL2/W43glGGbyFKXjU4o0kunbVXHCCXG5odJFYQTxpPuYc90qRGXEGkiGiL5M+pBlyKdOgIpg7DKg2VbVV6dvg7cJkJ6t5Otmas+s74j926Htn8BDMY0aff0QompzFM1DGVFhIA2bNpfzuL5ZqWSK4ahu1eLf9AFBLAwQUAAAACAAMXoxdzcqK1bIEAADCEgAAIQAAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQ4LnhtbM1Y3XKjNhi971Mw9MJXBATiL7POjiGh05lskllnH0AB2aYLiEqy125nZ/a12sfZJ6kkwHYcx8aJL3pjZPnoSN93Ph1hffi4LAttgSnLSTUcgAtroOEqJVleTYeDL4+JEQw0xlGVoYJUeDhYYTb4ePXLh/qSFdktWpE51wRFxS7RUJ9xXl+aJktnuETsgtS4Er9NCC0RF1/p1Mwo+iaoy8K0LcszS5RXejue9hlPJpM8xdcknZe44g0JxQXiYvlsltesY6v7sNUUM0GjRj9fEl/VeKiTpz8el7qmYHQhOoB+JSJPx0WmVagUHTGpuGDQvuV8psWolkwKw+pHirFsVYvfaD2uH6gaerd4oFqeSaqWQjfbH1qY2QxSDXNn+LRrosvlhJbyKTKiLYe6pWsr+WnKPrzkWtp0ppvedHa/B5vObvagzW4Cc2tSGVWzuJfh2F04jzkvsAbWUXXrZfUtSb8yrSIiHhl+E94a0cQsn/WsTT+XVHqXBvmjuT05258J6PpCSBWi7TuWu5MTx7ICBzhNrAB4dovYjpi1M/BlRLKVHP0kniJSVKUzIgr1qeEsGB/zVYFVe1GAWkKKaTXUC132ZXjyWXSxv8RSLLmmpy7wNb5pb/HU8kPFRcXQAol9qOPK+DLWNVbyuMCoWmvHr+IiT79qnGg4y7n2CTGOqabyJnatYJTsXM2hKHGVPSCKPu8wNyuqVexdzGan9uuaO/rOLngoUIpnpMjEIuz3VUCeLTeQ/uI7ru9KQV9T3wUA+G5b6W7gOkCUQk/1X5N8R2lHVt+Oxqppv8TawTbW3mCdPVi4jXU2WLgHa21j4QbrHsO6G6x3DOttsP4xrL/BBsewwQYbHsOGr+4huRkFYL1Z3rmnZAWpLcWe7Smzm+3ZlODEKcc4JVWmFXiBix709on0j7Oc9md3TmRPyJyK068vPTyVPp/sZT+3m8H1CSal3rYy5xyHmfQQXRXwDBUTvTE4+z2nG4COC6xDxxv0QmB57zY4rUT0Vr0f5FUmfF421aj5nXgnNHf2J4AH/K+l6qLoxWcf8MiWLwQQ9uazDvhoywccH3h9CcMDXtvxBXYQvIlvx49bPtsOPOtNfDue3fH50OktSHjA11s+SdZbkPCA93d8nuu/TY//x/lwmhO5nRNdI46fORE8hxNl/IUPAeuwEZlH7cJc53Ui/hzJKP52o3h0bQWucROMPCMIoGtE1/DGiCMYxyPLDZMYfu/+amUiVJ6XOMmnc4rv51zvKwcwbd8EzibrYgHnPx28TpOEEKn3tiruOVSZcNrI8uccUTFDp8yRd+BTlDlvRvwuI+Miz7B2Ny+fdvLinSMvrMgE9d7UHDk931S0MUgS73oUGuIcTYwggoER2qJ8I8+17TCAfhAl66JlMvJKrK5vrf788c+vP3/8e4ZaNbevGIT33DLetrQ5zUUgURR6dhxERgRgYsDr0DdGiecaietAGEfBKHZuvsurCgAvU4rVHcjvWXd7AuCL+5MyTylhZMIvUlK2FzFmTb5hWpNc3cUAq709WSD5DhxAy7c91+u8Rayte6rVms1NiiqRgn5C9f1CFUmpHDVWXXVeTdsa2UDMrcunq/8AUEsDBBQAAAAIAAxejF2AZeGItwAAADYBAAAsAAAAcHB0L3NsaWRlTGF5b3V0cy9fcmVscy9zbGlkZUxheW91dDgueG1sLnJlbHONz70OwiAQB/DdpyAsTELrYIwp7WJMHFyMPsAFri2xBcKh0beX0SYOjvf1++ea7jVP7ImJXPBa1LISDL0J1vlBi9v1uN4JRhm8hSl41OKNJLp21VxwglxuaHSRWEE8aT7mHPdKkRlxBpIhoi+TPqQZcinToCKYOwyoNlW1Venb4O3CZCereTrZmrPrO+I/duh7Z/AQzGNGn39EKJqcxTNQxlRYSANmzaX87i+WalkiuGobtXi3/QBQSwMEFAAAAAgADF6MXVrTtJJ5BAAAMRIAACEAAABwcHQvc2xpZGVMYXlvdXRzL3NsaWRlTGF5b3V0OS54bWy9WN1ymzgUvt+nYOiFr4j4ESAydToGxzs7kyaZJn0ABWSbKX8ryY69O53pa+0+Tp+kkgBDnKRhXWZvjCyOPp3vnKNPQu8/7PJM2xLK0rKYTqwzc6KRIi6TtFhNJ5/vFwaaaIzjIsFZWZDpZE/Y5MPFb++rc5YlV3hfbrgmIAp2jqf6mvPqHAAWr0mO2VlZkUK8W5Y0x1z8pSuQUPwooPMM2KbpgRynhd6Mp0PGl8tlGpN5GW9yUvAahJIMc+E+W6cVa9GqIWgVJUzAqNFPXeL7ikz1Ko3vd7qmzOhWdFj6hWAe32WJVuBcdNymMd9Qoj2mfK1FuJJIyoZV95QQ2Sq2v9Pqrrqlauj19pZqaSKhGggdNC8aM1APUg1wNHzVNvH5bklz+RQR0XZT3dS1vfwFso/suBbXnXHXG69vXrCN15cvWIN2AtCbVLKqnXtOx27p3Kc8I5p1YNX6y6qrMv7CtKIUfCT9mt7BouYsn9W6CT+XUHobBvkS9CdnL0fC8gPbRkhxhEik1DyKiguRB82Gret5voOOKbNmCr4Ly2QvBz+Ip6CKi3hdikp9qCEzxu/4PiOqvc2sSppkq2KqZ7rsS8jyk+hif4kAmXLKh5b5wb5u93Aq+aOIUTE0w2Ih6qQwPt/pGst5lBFcHJLHL6Isjb9ovNRIknLtI2acUE0FTixbgSjRuZpDQZIiucUUfzpCrj2qFPeWM2jT/XrSHf1oGdxmOCbrMkuEE/YYJSBWoC6m2nXWpxWCZ9m+7/6kDqBlyWIZWgivZj/H9EotpbRIhLTIphq1uRbyCY5qwrEPMx6qQTXtDgq6vrQahGejPp7d4TkdXmBBOBgP9vGcDg92eJbjW95gQLMPCDtAtweIRNJOA3Q7QK8DFEXgmacBeh2g3wP0oTM8J08A/Q4QdYASbXhSngCiDjDoAXquf2JSglc1aVztgIcNQ67HvnA4YwiHXKa6orfG2bLREPuXNMR1xFZR7xWviAgyxT/7/9UQC46rIZY9roZY5sgaEowsIcHIChKMLCDByPoRjCwfwTD1kOjC4HB0+cUTjlx/6oDDnpxwTlEit1WiOeZPjzBwDCVK+DMdssyfCxF4Uy7AIa5L8S0iWfzthtFsbiLXuEQzz0AIukY4h5dGFMIomplusIjg1/bLJhFUeZqTRboS57abDdeHpsMCtg8sp4u6cGD83cFrc7IoS5nvflbcMbKy5LROy58bTMUMbWbeOGb+l8yMGxG/jchdliZEu97kD0dx8caIi/iqF9AvhuaN3fOkoo2sxcKbzwLDNNHCQCFERmCL8g0917YDBH0ULg5FyyTzQng3tFa/f/vn3fdv/45Qq6D/RS+054rxpqVtaCqIhGHg2REKjdCCCwPOA9+YLTzXWLgOhFGIZpFz+VXeDFjwPKZEXTn8kbSXFRZ8dl2RpzEtWbnkZ3GZN/ceoCofCa3KVF19WGZzWbHFQlYdhALb8QInaNIkfGufyltQX1yoEsnoR1zdbFWR5EpRI9VVpcWqqZHOBPTuei5+AFBLAwQUAAAACAAMXoxdgGXhiLcAAAA2AQAALAAAAHBwdC9zbGlkZUxheW91dHMvX3JlbHMvc2xpZGVMYXlvdXQ5LnhtbC5yZWxzjc+9DsIgEAfw3acgLExC62CMKe1iTBxcjD7ABa4tsQXCodG3l9EmDo739fvnmu41T+yJiVzwWtSyEgy9Cdb5QYvb9bjeCUYZvIUpeNTijSS6dtVccIJcbmh0kVhBPGk+5hz3SpEZcQaSIaIvkz6kGXIp06AimDsMqDZVtVXp2+DtwmQnq3k62Zqz6zviP3boe2fwEMxjRp9/RCianMUzUMZUWEgDZs2l/O4vlmpZIrhqG7V4t/0AUEsDBBQAAAAIAAxejF03xjX4jQMAAM0LAAAiAAAAcHB0L3NsaWRlTGF5b3V0cy9zbGlkZUxheW91dDEwLnhtbLVWwY7bNhC99ysI9eCTlpIse2Uj3sCSV0WBTXZRO70zEr0mQoksSTt2igD5rfZz8iUdUpLX3uwCduteRIoavnnzZijOm7fbiqMNVZqJetILr4IeonUhSlY/TnofFrmf9JA2pC4JFzWd9HZU997e/PRGjjUv78hOrA0CiFqPycRbGSPHGOtiRSuir4SkNXxbClURA6/qEZeKfAboiuMoCIa4Iqz22v3qlP1iuWQFnYliXdHaNCCKcmKAvl4xqTs0eQqaVFQDjNt9TMnsJJ14oItZbD3k7NQGVkLvBkIv5rxENalgYcEMpwj0Qb+DMSsIRwu6Nc5My4Wi1M7qzS9KzuWDcrvfbx4UYqVFa1E83H5ozXCzyU3ws+2P3ZSMt0tV2RFUQduJF3hoZ5/YrgEJVDSLxdNqsbp/wbZY3b5gjTsH+MCpjaoh92M4kXckSriPquOr5Z0oPmlUC4jHht+Et7doYrajXLUpMBbK62SwH/Ghc92JZbapKHfWyUcY3SIZc23mZsepe5H24Wgo4MsJFLhHa//D3EO6MhmnpN4LYm4yzopPyAhES2bQO6INVciRgeMAkFYd4zRykLQuH4givz1DblSUjnTHEHcSvi5kvxPyqKbQAycFXQleApXoEuJaqTwkFIND0FS7B/63T5vPUdz+RQCFEkvae0V/aQXa8L3Q/zEfVhWXDn2UD9x5O3IZnulyTgsB55rTDeUnwEdnwi9WTJ2O3j8TPRdrZVYnw8fnwrPli+iXPglxdxJmxNCjA9C/xAEooeD1F7gqCF92pR9c7m+zhGvCRvHnIM2msyAZ+LfJdOgnSTzw01l862dpnGXTYDDKs/hrd+uUEKphFc3Z41rR+7W9TE7LSoijaxz2nzICBC6fk0GXk1wIewoPsxJfIitLo5q0/LEmCjx0mfk3f6VXMnNZRYadInPOSorer6uPz3QZXEIX6LgA+kVpov+haLMwz4ez6cgPggT6wDRO/FEE5ZsOB1E0SuLrJM33Ratt5DWwO7VWv3/76+fv3/6+QK3iw04LboQ7bdoZWisGgaTpaBhlSeqnYZz78Wx07U/z4cDPB/04ztJkmvVvv9qOLYzHhaKuHfy17BrJMP6hlaxYoYQWS3NViKrtSbEUn6mSgrm2NAzaRnJD7NUwCoNRdD0axm2agFs3Ora46SldiXD1jsj7jSuSyt1zmVuS0De3NfJkgg/68Jt/AFBLAwQUAAAACAAMXoxdgGXhiLcAAAA2AQAALQAAAHBwdC9zbGlkZUxheW91dHMvX3JlbHMvc2xpZGVMYXlvdXQxMC54bWwucmVsc43PvQ7CIBAH8N2nICxMQutgjCntYkwcXIw+wAWuLbEFwqHRt5fRJg6O9/X755ruNU/siYlc8FrUshIMvQnW+UGL2/W43glGGbyFKXjU4o0kunbVXHCCXG5odJFYQTxpPuYc90qRGXEGkiGiL5M+pBlyKdOgIpg7DKg2VbVV6dvg7cJkJ6t5Otmas+s74j926Htn8BDMY0aff0QompzFM1DGVFhIA2bNpfzuL5ZqWSK4ahu1eLf9AFBLAwQUAAAACAAMXoxd6ORJ0TkDAACzJAAAKAAAAHBwdC9wcmludGVyU2V0dGluZ3MvcHJpbnRlclNldHRpbmdzMS5iaW7tWc9u2jAYz3orb7BbljsxUFbYlFIxKBoSbaMSKu1UuYnL3IY4cswYe6S93+5zAgETMIQd1iTqoVVw7C+/P/YX+8uJoijv+N/v94piXP6cuOoPRANMvAutqlc0FXk2cbA3vtBGVq/c1C5bJeND97ZjfTOvVN/FAVPN0ZdBv6NqZQDavu8iALpWVzUH/aGl8hgAXN1oqvadMf8zALPZTIdhL90mk7BjAExKfETZfMCDlfkA3WGOxh+ziL4Bh7c62Gat0qnxguYtHmIZzKfYY7oJx6hH6ATyy+uvhOJfxGPQvUOBAcL+fNhy+O7xDNsviOk2RZARGo85NQLGb4+F7s/kcdHXAMt7B0JihiZtSuF8HRSGP8OrNShJjMO0wpEctNtq1AwQXcijLREFDDLUc+FYjMHvozGirYoB4ssIIFjJBmLYq7bDkG8pRhww4zYWx4cdpEQFq5sKZsWKoQ1dLlNxbEgQWi2EagbXwT3PctguWD7aQSrb2SgGXLilICGWtSURTB+txXN8yN/7D9h7Ig+xZru8MK9Ns2uGfTvEQTdwgtZSrfQ5xrW0th3pm2ic6NxBFgKiAWIM0Q0Qx3slNUtwS7BL9HCF1KLQC9zo9TaMsETQcy1+CkoCvNFQzYYZFiZjmHP1JRwEPB4suxmQe2+CbTvP04AhJ2y8QzbLoxf/RjARdY/K+28tdgVndfFNFDd/bJxvNAsmZXYe8Ald8ImQZLg9EyLLytXmLk8lzY3G7hnwqZ7lGcCl6PO9Cpcn19n4OGJ5SNFr/CMPFjJHp2L4lqQlOhUqS6ej+Jamdd93ipuqZeQEoFk4vUie1Db794uy/lYlpVLRa5W0tRM299FWBKloVtKs/XUKKVYZ1LRI5UDjHVgSaQzUANE3kVbpRFGUP6UCfLHpEns6Qd6ScVjP9QlxFyrkujKXhpiwWMOh2I5qE8B3njZX7SsWTsP/Q55IOJaAk+gQH+e9eL2Xkqhehj7hbGOed4jr8mcWzYskr3Aoo1MEsuZBD9OAhSm7UA5sscrHghjAAnqRJCUqWKvWG/Xm2Xm9kVlPovMp9Apmyhar5ElLulrSmCeepF7Pyf+/8xVFPrj5/QtQSwMEFAAAAAgADF6MXUhxx8oQBAAA5BAAABUAAABwcHQvc2xpZGVzL3NsaWRlMS54bWzlmE1SIzcUx/c5hao3XiShv9xtmxpDYQMTqhKGYDiArJbtrlFLiiR/ZcUhsklVco7scxROkiepbQ/GBM9AZhG8aLWk/3tPav36teR3x4uKoRlVuhS824gPogainIii5ONu4/bm/Pt2A2mDeYGZ4LTbWFLdOD765p081KxAYMz1Ie4GE2PkYRhqMqEV1gdCUg59I6EqbKCqxmGh8BycVixMoigPK1zyoLaX+9hLRTXlBhsY6C4nah8nYjQqCT0VZFqBL+9EUeac6kkpdXAEMyMDVthSyxtFqb3js/dKDuSVct2XsyuFyqIbxAHiuKLdIAjrjloWeiN3E26Zjz+RaOmFj10nK9fXlMDjHzOK4nWUnSFWPrQr8eFipCpbwpzRohtEAVraa2jb6MIgAo1xEnfivJMFiEBn3s7aUeQk4cZeKm3eU1Ehe9MNFIwnsO149qM2XrqS2GYtWFmcl4y5ihoP+0yhGWYQuxcnycr7Axnj9sqFrftu30JHI4hWh1nNDEqzZNTbXdMRPC47Ezcmt/R0HRETAsscByufoLaqEYRZG6bPG9b6zYjWxsnzxmsLF1nwjXFVcqF2OWCbyF7vZ+9nLQ/NoieKpbUbQgm8KMP6grklxpxMBLwKxCi/0kybgTV0FekuYIHZmK9FoesIN47DFZhP45mu8LwBlHpigZIHcCLryq3K52LaTpJO7lmNoyzO8m1ifWPkiW1mreSlwG6w2xD26BHPFYYspX+ZYkX9ksmTqQHL2qGXPffAWeCpHUjifZArYvyax3GyefVqRehsrdJfwI/+FaRu+sM180++cMnpabN3vvOFg4zHkVlKOsIEVrEP6U8wrGut8lHN0eDn25NTlMTo77/QxeXg9vrksn9mK4OzweDiwyWKU6s33urLUGpuo5T+ByjlkOaaj1BqtTudpEYpbuZp1HxrLLX2Zens7Dw97+3FEmblUJXbKPUZLqv+hJKPLyYm2yam+frEpFGeJo+JSdOktSYmbrdbyf+EmGxfYtKvRsz93R8nFbpARMD+lBbH93d/ovu73+Abp+e2AYETCVRxdAb7o1JPvkMP0PrSgX9G2tw98HlpJshMKCIMTzUUpaHFwYuxz7exz14f+2Yet2qmn8Q+irL2m0uUcaemJ3qGnpNOr326e5e7Hz3uY3sD9EglhoxWaA63JfkIwLtfsurHY9hmQu/93e+KouG0ZPbU5kWpFf0g5qgEBcRHmJgpZmyJ5kK9PAO3tlHMXx/FrNPupP+O4tvc/mVfi8Q+VuhbNBEVhVSrpwoOF9RylSG95JDfTEmQBL+kpNq2c4EmFDNIflCx+c9ZUTv9OV5qVFBSFlTvRV+4OX6HmxM5YeonLD/M3ADhjG+o6rsmCeT7NfxEEro/KY7+AVBLAwQUAAAACAAMXoxdmYMpANIAAADNAQAAIAAAAHBwdC9zbGlkZXMvX3JlbHMvc2xpZGUxLnhtbC5yZWxzrZGxTsQwEER7vsJy4wo7uQIQOucahHQSFRwfYNmbxLrEa3n3EPl7TIFIpCsoKHd29s1Iuz98zpP4gEIRk1WtbpSA5DHENFj1fnq+fVCC2KXgJkxg1QKkDt3N/hUmx/WGxphJVEgiK0fm/GgM+RFmRxozpLrpscyO61gGk50/uwHMrmnuTFkzZLdhimOwshxDK8VpyfAXNvZ99PCE/jJD4isRhqYY4MUteOGKdWUAtlLrtb4x3esaIc31Zrv/bJaQgd6+kzfFfuW1pf2pZTZf6L4AUEsDBBQAAAAIAAxejF2CIHzfygIAAHwGAAAfAAAAcHB0L25vdGVzU2xpZGVzL25vdGVzU2xpZGUxLnhtbK1VzW4TMRC+8xSjveRSskkKCEXdVFBKVQnaSini7HgnWSv+q+3ND6c8BAeQ4OXyJIy9SRNoEEXqIbZ3fr75ZjzjnJwulIQZOi+MLlrddqcFqLkphZ4UrU+375+/boEPTJdMGo1Fa4m+dTp4dmL72gT0QO7a91mRVSHYfp57XqFivm0satKNjVMs0Keb5KVjc4JVMu91Oq9yxYTONv72Mf7WoUcdWCCqh0DcY0DMeCw4vjO8VoTVgDiUCdRXwvpsQLnxoSzj7u2tQ4wnPbtwdmhvXFJfzW4ciLLIuhloprDIsnyj2JjljVM65H+4T7ZH1l+MnYo70YJFkXUyWMY1jzJcBOCNkO+kvLo+YMur8wPW+TZAvhc0ZtWQe5hOb5vOUIoS4VKxCcKNZBwrI0t00L3Pc5uBtx8Mn3rQhjKMBWkSvrdoqhB3W0FYWgL3srxUk4wiLmLIbYWiVb7Py9tt+RrGf+d9vOV9lZpyn3HvKRiPTLnc8KVQ/kuR3dXMBXT/JG/7YfGWvGPgiJKErC99GIalxPRh45KohcF69ePCmBJwhpqGJe5uSZPXhs8IzCEMKXIJve4RhIpuSPvaMc0RfJQfAU0qzBvLUS1knGM4k0yoswr5tB1bIqTGcGlNoe0DFjsPAvRzeh6AOMBdjT4OCqxXX+n37Y2CS+CGKGIJNGVESfjT9ep7MhAaLOFoONcTKXx1BHMRqkQbF4wHsEYKvgQuWe0RuAhICYyQgDBZ8doHo+gOpSkndK0smgrVpqyTXscJoSohKKHrePGXFFvKhlIysc6MJKpYEiv4NAaIYmprHUhI5nuFaqqX9I5XRIeHmtRmDJWZgyAHQeDEvGZSLmFu3LS9Xv08UNN8d+2P6N4Xv0/dVa1GRH+/iY+faOwIetPGL/+vjTdZ5LsnMd+9kly6j8xezxIxencJ8CyJLBV1w2tnkm/+Oga/AFBLAwQUAAAACAAMXoxdSR7XRMwAAAC+AQAAKgAAAHBwdC9ub3Rlc1NsaWRlcy9fcmVscy9ub3Rlc1NsaWRlMS54bWwucmVsc62QMUsEMRCFe39FSJPKZPcKEbnsNSJcYSPnDxiS2d3g7iRkRvH+vUFEbuEKC8t5b+Z7j9kfPtdFfWDllMmb3nZGIYUcE03evJ6ebu+NYgGKsGRCb87I5jDc7F9wAWk3PKfCqkGIvZ5FyoNzHGZcgW0uSM0Zc11B2lgnVyC8wYRu13V3rl4y9LBhqmP0uh5jr9XpXPAv7DyOKeBjDu8rklyJcJQF+RlYsDYs1AnFa2sv9c1Sb1uEdteb7f6zGS8p4qbTt/Jj/PZwm7cPX1BLAwQUAAAACAAMXoxdHLW1WJAFAADLHQAAIQAAAHBwdC9ub3Rlc01hc3RlcnMvbm90ZXNNYXN0ZXIxLnhtbO1Z227bOBB9368gtA95WKi6URcHdYrYjtsAaRs06QfQEm0LoSgtSadJiwL9rd3P6ZfsUCJ9SxZrt9kFujUCWKPhcDhzdDgaMc9f3FUM3VIhy5r3j4Jn/hGiPK+Lks/6R++vx252hKQivCCs5rR/dE/l0YuTX543x7xWVL4mUlGBwAmXx6TvzJVqjj1P5nNaEfmsbiiHsWktKqLgVsy8QpAP4LxiXuj7iVeRkjtmfrPL/EZQSbkiCgJ+zInYxUk9nZY5HdX5ogJfnRNBWetUzstGOieQYX7FCn2dzLrfd3SKyuKu7wS+H4AFOW6XoEMm0C1hfWcyCxzv5LlnjI2kJ8vmWlCqJX77UjRXzaVoV3hzeynAJ7h0ECcV7TvaQTtgzLxuUit4W9NnViTHd1NR6StkhiBC30H3+tfTOnqnUN4p85U2n799xDafnz1i7dkFvLVFdVZdcA/TCW06rygpgCCXjOR0XjMtB8sUbfCyuajzG4l4DclpLLpclxYdAPrazJG6b8DvvBAOkh/7zu8LIoCCjoVH23nrQck9EAp7aZD5JnMcp0CMjfTJcSOkeknrCmmh7wiaq5YJ5PZCqs7UmrRxSBOFuhvUxb22nMAVUII9B/PntfjoIHbOZd/pBRjD0qq9aRd3kFgfmWyMKDas2TIDJtWVume0lW9ZAMsiwma877A2voJO34FKIxassjKWnbzmoWlB4cUlEURPYwTKgUO5+/7KzGza7GxWnuXC3zMisowYEUU3+BA+BR8K5Zi9uTcToizDSRD9LHwQ38qHKSvaJ/nJH2e9YTBM3Wg0HLmBj333tDccuwFO0t4oG8Sj0eizYx8MPG5VVnRczhaCvl108IgtUiFZqSGjhC8TUCeB7wWpFyQ6GNWGNNX1+KmJiS0xr1hZUHRekdkmP6N/5idI72plpOEcgqKnsgEu7EZeyYrzamYIHO5N4CDAke93BS3J4szfYnFHXMPiCIc9//toTODdPy4Z64jG0QfNoRR8ttjUAKMetW5Xb0fA9Masu2alqcb/q72BCM/BT9/JldjcKN6/VPdiS683ul/aIBZ+isKnIdp8E3Y0ivamkaGOZhGO4G+bRjHOErwshkC67IerhquHrOshVLulhdi1Kg1Zmd8gVSNalAqZ/ldpjKReQa6qlbCE2V4y2HPJK5rXvECM3lK2g/twT/fX81Ls7j3a0/u4Xgg139k93td9OX3U+1Nv48Ru43Fdq62GNn6KfTxV4rFtjL+xsc1gN4dB9D9oZ5Yle/KDdLrpZkPxZlFNtgiTPAVhoGkA149xJv6uFvhnZM7398SDQXyGe6exi4MoccMMj9xeLx24ODsLRmkvOB0l6bInlpoYHB7erlXu65c/fv365c8n6IS99bMIeLrwcIyEFqJsE+kl4TAbuIMAj1086qXu6TiJ3XEcYTwcZKfD6OyzPh4J8HEuaHtkcl7YE5wAPzh+qcpc1LKeqmd5XZmTF6+pP1DR1GV7+AKNfneC07aJYRJGITAwszSG2Oy1jdZbnczkTLwmDZrMAtj9CrpvdQdScQPSZBZqXah1odaBRPKccgUWRrCa0GqWNpHVRFaDrQZbTWw1sdUkVgNvizkr+Q2AoS8OmtbsVaewUlcC2kO0B6SsiLjoCGzqGgJqXpPJ1cfl5tM0b00oueADcdN+e+gDLG5uYUh/h5R8drng3YfIYxxHN1RwIz9o37eOtwDch+07RK1XbZk9hRLXd36ruMuUqR9ka4ASc84ktwZyaXx3EW5uvVYMV9BYEA74hCt8ohU+bV084GNAMfjgFT5BlAbJASCLigEoXgMoC7PsAJBFxQCUrAAKwyzxDwBZVAxA6RpAKY4ONXqJigEoWwGk0TkU6SUqBqDeGkBJnB6K9BKV7kturV/0Nv4He/IXUEsDBBQAAAAIAAxejF073KKdtAAAACMBAAAsAAAAcHB0L25vdGVzTWFzdGVycy9fcmVscy9ub3Rlc01hc3RlcjEueG1sLnJlbHONz70KwjAQB/DdpwhZMpm0HUSkSRcRukp9gJBc02LzQRLFvr2BLgoOLgd3x/93XNu97IKeENPsHSc1rQgCp7yeneHkNlz2R4JSlk7LxTvgZIVEOrFrr7DIXDJpmkNCBXGJ4ynncGIsqQmsTNQHcGUz+mhlLm00LEh1lwZYU1UHFj8NLL5M1GuOY69rjIY1wD+2H8dZwdmrhwWXf5xguWShgDIayBxTuk222tDiYSZa9vWbeANQSwMEFAAAAAgADF6MXV5d94QgBgAA5h0AABQAAABwcHQvdGhlbWUvdGhlbWUyLnhtbO1ZS2/bNhy/71MQuuTUyi+lTlCniB273dK0QeJ26JGWaIkNJQokncS3oT0OGDCsG3YZsNsOw7YCLbBL92myddg6oF9hfz0sUzadOGm6FWh9sEnq938/SFrXbxyHDB0SISmPWivVq5UVRCKXezTyWyv3+r0rzRUkFY48zHhEWitjIldubHx0Ha+rgIQEAXkk13HLCpSK121burCM5VUekwieDbkIsYKp8G1P4CNgGzK7Vqms2iGmkYUiHJKWdXc4pC5B/YSltTFh3mXwFSmZLLhM7LupRJ0ixXoH1eRHjmWHCXSIWcsCOR4/6pNjZSGGpYIHLauSfix747pdEDG1gFaj66WfnC4n8A5qKZ3wBwVhtddYu7ZV8K9l/Odx3W63060W/FIAdl2wtDqHbfSa1faEpwbKhvO8OxWn0ijjNf71Ofxau9121kr4+hTfmMM3K6uNzVoJ35jinXn925udzmoJ70zxq3P43rW11UYZn4ICRqODOXQSzyIyBWTI2S0jvAnw5iQBpihby66MPlKLci3ED7noASANLlY0QmockyF2AdfBjA4ETQTgdYK1J9mSK+eWEllIuoLGqmV9EmOoiCnk9YufXr94hl6/eHry6PnJo19PHj8+efSLgfAWjnyd8NUPX/7z3Wfo72ffv3rytRkvdfwfP3/++29fmYFKB7785umfz5++/PaLv358YoBvCjzQ4X0aEonukCO0x0OwzSCADMT5KPoBpjrFZuRLHOGExoDuqqCEvjPGDBtwbVL24H0BXcAEvDl6WFJ4PxAjRQ3A7SAsAXc4Z20ujDZtJ7J0L4wi3yxcjHTcHsaHJtmdmfh2RzGkMzWx7ASkpOYug5Bjn0REoeQZPyDEQPaA0pJfd6gruORDhR5Q1MbU6JI+HSgz0S0aQlzGJgUh3iXf7NxHbc5M7LfIYRkJVYGZiSVhJTfexCOFQ6PGOGQ68jZWgUnJ/bFwSw6XCiLtE8ZR1yNSmmjuinFJ3W3oHuaw77BxWEYKRQ9MyNuYcx25xQ86AQ5jo840CnTsx/IAUhSjXa6MSvByhSRziAOOFob7PiXqfLV9j/qBOUGSJyNhKgnCy/U4ZkNMorzJl9p1SKMPvXvp3r0pqLF4Zjv2Itxsn+5w4dF3v01v4VG0S6AyPnTpD136fezSi+r58nvztB3b+qE7ZRMuPIEPKWP7aszIbZk2cgnmeT1YTCcpUXHgjwMY5uJKOF/gdIwEV59SFewHOAYx1VSCL3PWvkQxl3DNsBbyTu+qFGxO15zJBRPQWO1wL1uu6xfPgk0686UuqJ4wWFZY/dqbCatmwCWlVR2zNOdUabbmTagbBNUGrFZrmWhIFMyIl/g9YzAJy1sMUbWixSjAHjEsa/ZV62/Fm865lLgcJ1fmnGzPVxOLyjN01LLWnJpjIRfHLWsIxyYYhjHwk0mnwcyPWparMgPPrsUZi9fMWVWtOIsMLomIhVRbWAYZVfpo8rdKNNW/5jQSP1yOAYZmspwW9Wb1f9TCng0tGQ6JqxasTKf5Mz5SROwH3hEasJHYw6B3I8suj0ro9LXJREBuN/LEKxduXhuzf9/kNYNZHOA825ta7DN4Oi50SGeaevYC3S9oSv0STXHeX1OSzIXzad1Lb0+wiwuMkhxtWVyogEMXigPq9gTs+6ks0AtBWSQqIcaj9FeQw2nfynhkTc4P1B71kaDQ6VQgCNlVuZ1nMKvW9O1xwijvM4W6Ms5+B+SQsH5SvauJ/RYKJt0kd0SKmw2abaqugd97hw8ujQttPFNBjfNsfg2t6WtbwdqbqbDMBqyJq5ktrjkLd57ZrTaGWwZKvqBxU+Gy6fG0z/cg+qjY5xEk4pVmXn7F4gB0bmrGJaz+q1NQc0G8L/PsqDm7vsDZp4u7uLMdg6+d011tz5eord1D0tncSyk+eAiyt+B6M2LZioxhlg12RWrwgHvjfMhk1hIyR0xaOov2yBBR73gS1hmP5m99is18LxOQ2F4Q1s8mzPHTTaQgrp1NXFBM7ngFcXqLMzFgU8kZPoty0SILT7HoTVy2hPJmlxmzd1mXLRGoC7hMHZ/ustxTtinxyLESuDN5jQX5a09TduNfUEsDBBQAAAAIAAxejF0TK5vXBwcAAO4zAAAVAAAAcHB0L3NsaWRlcy9zbGlkZTIueG1s7VvNcts2EL73KXZ0cTt1TYL/9FTJRHacyUzbZOJ0eoZISGICEiwAWVZPfof20pn0OXrvo/hJuiAoyZaUWK0Ut050EUlgd/H3Lfgtlvr28WXJ4YJJVYiqe0CO3ANgVSbyohp2D358ffZNcgBK0yqnXFSsezBl6uDxoy++rY8VzwGVK3VMu52R1vWx46hsxEqqjkTNKqwbCFlSjY9y6OSSTtBoyR3PdSOnpEXVafXrTfRryRSrNNXY0XVG5CZGxGBQZOxUZOMSbVkjkvHGqBoVteo8wpFl5zw3V1W/loyZu+rimazP65eyqf7h4qWEIu92SAcqWrJup+O0Fa2YY5WaG2dJfXhDRNVWcNW0NzP9imU4/UPOgMxbWdvEzIZqrvT4ciBLc8Uxw2W343Zgan4dU8YuNWRYSDySkigNO5BhZZSEies2Is5Cv5ZKP2OiBHPT7UjsT8eU04vvlLaiMxFTrAQv8rOC8+ZBDvsnXMIF5dh2j3jezPotMV6Z30qYZ1ttS9hggK21zcxGhlc95czqvWIDnC4zkqZPzdKzeYs0y3CZSWdmE6WN1ACbmSv6dyu28osezZW9u5XnGk3Lolool0Ul5DoDfNGylbejt6Ouj/VlT+RTo9fHK+JFan4ieLPEtMpGAl0h09KuNFf63Cg2D3XzgxqUD6u5kNNUOAvDzgyY74enP4Pna4RST1yCdwucYEw1q/JPYRoFrptYrAZh7LnLgHXdMAlci9eFwL+H6wJ0C3ytTPBEUtyj1M9jKpldsPrJWKNma9CK3TXdvGMxe15n1kb2MtN2xQnxFo7XSjiNrpG0P2hH/YKiMQpCf47497qbd3oa9M7WuhvudxXoac0GNMM1PMHNT3CqWllpW9WPXGIetS38dzgJlnHi7wgnJCCx71mg+IiIILkNlCQgXpC0QIl9EnqfG1D8YEOgPH165p/1NgIK5UVfFss4eT1iOImiz1kJE7wtsrcs3xo64TJ0gl1BxyVB2mwiCI3Q9VJveZOZYesBbjJyN5vMptg56/XOvGCrTebYd6+vfvWOXXdryETLkAl3/1aKApK6ydJuYzeYFjEIHTd4OIjZ0WuJhBYx7h2IeZL2ktP1LHCz3eaE06I8GbHsLfz1J5zj6HPwCHz5vFJjifyHfbU1juJlHEW7xxHx/CAIVuhNGnuJ+zm/tjzf3QxIO3ltDQqcK/h5zJQJAaFQUDGMhuH66t1ITCAX8BwM/Qdj0MhjMPn4+uoPgOfaSN+C2vtGskOmtn4k2FtaYk+x6xVkAgfActPLrR0hmUehYlzlLIdFNBpvFY3ecATPC1zE/G1H8CNCkhl98/DOj+5yBNPDV7e8wdwM83YENH/TgUHJabeDkw7xAo+t7MZxLAbNT31/fRwLE6wPkzi8a8kDPwqfrNrYh77/+9A3XT2ZSe7PFyI//HgnNB9gc/sTmgcGU+Iuk5h0RyQmSRGQnsVrEKaxHy3h1U3ThEQ3zxQ/CQ7jJhuT4fQ+Q29aqQlSFmQj/bEsdhB5E7IMHeJ+BOwkaRAmwQewQ5I4CEn6SYCHbA6e4N4iKcMUD4FdZnxs8j8KoZSbR6YUqEIb0psXuDtK3C1B4UQ3QmIAFLiohlBjo9kUWbLNpxwahcKEYQhHjq/GMR2yIzAY5UXFkEBTDTnLipwpmIqxhMzEcki2fzPkeqBBVHwKA4mLa1owx0hwwUZFhu9YIzRqNGlp2h4h3UOaq462h7v3fpZLtku6BF4aR3ueu+e5D5FA+GtSkN49usOe6u6RuhlSV7JMZFdppiAM/XhPdv8fZPclEzVuQlzkQwZ9pBQ7oLorWSayqzTTLejsue5/zXUN01SWgmK0xNpz3vawFIZMW1zlDQeW7A1ONT5MGHurkMtqJo/glJZIaFsbVM2VrSk0oSyhZfkR9IQegRjrTJTMSCrdnB9nY6WxRDatmIKWLu+AxUYfYLHhVq/tOA1DL073LHbPYh8eN4jXsNjoHt1hz2L3SN0MqckKFYl3REUSjxDfnOrtWex/z2LNcZjCdYaMcn4IokK2UTOqt2cA6QqAko8AIJ9EQbL84cKey94jl72+evdcQaHnqX74CSnp9dXvCsppe35ry+ZHs8p+ylAx+2FAc5pKlTlfRfwZ+jpt4WiTCVjen4JiVGajoho2TLXB7ERI89cAUztCCrs9bfVW0lRkV3mqG3nVMAjcaPk1fftjm1b6k8Ds5l9tJfe1670YY4uZqNkh5AwlmMSYik9x7aUUk2P44Jc0825+dNfKqISvYYQhWpOLOIRKwIhRjsHcX3/CoLhAP5hW6A66yGz6o8DwDqsmDPrjgtugTmlWQ58NhGQ26jNRobFlg0CTAjH5ls28x1n8EcVZ/Dcl4/J7Wr+4aPpdUmxRnjRFNbqnReANEaf5u86jvwFQSwMEFAAAAAgADF6MXbEqN1jSAAAAzQEAACAAAABwcHQvc2xpZGVzL19yZWxzL3NsaWRlMi54bWwucmVsc62RsU7EMBBEe77CcuMKO5cCEDrnGoR0EhUcH7CyN4l1idfy+hD5e0yBSKQrKCh3dvbNSLs/fM6T+MDMgaJVO90ogdGRD3Gw6v30fPugBBeIHiaKaNWCrA7dzf4VJyj1hseQWFRIZCvHUtKjMexGnIE1JYx101OeodQxDyaBO8OApm2aO5PXDNltmOLorcxHv5PitCT8C5v6Pjh8IneZMZYrEYan4PEFFrqUioU8YLFS67W+Md3rGiHN9WbtfzaLVJDfvpM3xX7ltaX9qWU2X+i+AFBLAwQUAAAACAAMXoxdvjDiE+8DAAAmCQAAHwAAAHBwdC9ub3Rlc1NsaWRlcy9ub3Rlc1NsaWRlMi54bWytVstuIzcQvOcrGrroomhsbxIEwspGsnnAQGIbsIM905yWhjGH5JLUY/bkj8ghAXZ/zl+Sas5IsrMO4gB7GQ05/aiq7ib1+mzbWlpzTMa7+fh4ejQmdtrXxi3n499ufvry2zGlrFytrHc8H3ecxmenX7wOM+czJ4K7SzM1HzU5h1lVJd1wq9LUB3b4tvCxVRnLuKzqqDYI29rq5Ojom6pVxo0G//AS/xA5scsqA+pzQeJLgvjFwmj+wetVi1h9kMi2BE2NCWl0Cm762tbym8JNZJY3t/45hutwFcvni/VVJFPPR8cjcqrl+WhUDR8Gs6p3Ki/VP9yXu1c12y5iK7+ARdv56GhEnTwr2eNtJt1v6sOubi6fsdXNj89YV7sE1aOkwqoH9ymdkx2da2tqpvNWLZmurNLceFtzpOM9zx2DFH7x+i6R82AogvSE9xa9CvIbGspdQPBk6/N2OULGraTcKSRW1WNcKezk6xH/O+5XO9wXpSkfIz75HIhvfd0NeJEqvZ+P3q1UzBz/E3yY5e338JbEEqVsqplN+Tp3lssiyKNAy6cP9x/eNuwo+ZZzg3GhpQejTfR4fbj/gxRpFakxmYwbFkHFuwneb1cxZQomsKxS9haBQoO5LZ65YdIrbLccH+7/SrQwYv9uxUm6nwwkYRwFMP6z8RuqPZ3DxlrJJM4yR2fwpPMsxjBTLUzg40h7eHItn6Xtcmm+WJ6FXviE6Y2vVYe4KpNyaYO8iAkKhuspvZFwE+Kttis5mhJsallySpR68rVZLJDTZUqsy/ySX4C4FamCt0Z34NAP+kQcjEuriDxWueUKnT2lG7ASeazBo0CpWaPzE3V+FUlbZdqiHagju2qDhbbFEIIsigze2W5HnxbRtwWCvsNqzY3Rtlcflo2pa0ilWgHYrFwNj4JZ0qfpC3W79hTYAwgtUblUSHTIWGNUC+DUA4SiPBR0h0403Cgj3xgDIKQURf69l29Kl1FoiWoOdcwDfykQmkCsa1VOhD6+SrvAU/oOkUt/iaWG4MjdVzWV/YTpxAsO032/iXLSO7HrvQaRgG6IOqEN8pRObbuh9v3evqypb1LHICf+iVXUZWr2STc+ymVGtx014P9Sld8yWsGaW44qMwp8xyH3QTVuFZw2MfrNrIyfqNpgqPr+Uk5z6YkJDhhqWNncTDBGa7h2DhGy0X13Gk7FJsJmP5iQOKspIb2S8vmMkTC23lEaCixdmkrJBsMnRilzoFtGwfjgNH24//gM9+pwQL3gnP3q6f1wsWoh0JPj9tVnuiAQejhwv/5/B+7Aojpc3tXhPtc2/qrC5boAwz8EBHxTtgK0G3AdTKrhT87p31BLAwQUAAAACAAMXoxdYbfJHM4AAAC+AQAAKgAAAHBwdC9ub3Rlc1NsaWRlcy9fcmVscy9ub3Rlc1NsaWRlMi54bWwucmVsc62QMWvDMBCF9/wKoUVTJdtDKCFylhLI0KWkP+CQzraofRI6pTT/PqK0EEOGDh3vvbvvPW5/+Fpm8YmZQySrWt0ogeSiDzRa9X4+Pj0rwQXIwxwJrboiq0O/2b/hDKXe8BQSiwohtnIqJe2MYTfhAqxjQqrOEPMCpY55NAncB4xouqbZmnzPkP2KKU7eynzyrRTna8K/sOMwBIcv0V0WpPIgwlAsyK/ABXPFQh6xWKn1vb5aanWNkOZxs+4/m/EcPK46fSs/Rvfbw6ze3t8AUEsDBBQAAAAIAAxejF38Dz2T2AYAAIczAAAVAAAAcHB0L3NsaWRlcy9zbGlkZTMueG1s7ZvdcuM0FMfveYozuSnMLLUlf8TukN3ZtA3DzFKWbXkA1VYSs7JlJDlpuOoVDwDcMAPPwT2P0ifhyE6aNkm3gaRlW3IT29LRkWT9JP0lOV+8usgFjLjSmSw6e2Tf3QNeJDLNikFn77uz3ufRHmjDipQJWfDO3oTrvVcvP/miPNAiBUxc6APWaQ2NKQ8cRydDnjO9L0teYFxfqpwZfFQDJ1VsjE5z4VDXDZ2cZUVrmr5cJ32puOaFYQYLusqJWseJ7PezhB/JpMrRV+NEcVE71cOs1K2XWLPkVKT2qsszxbm9K0ZfqvK0fKvq6JPRWwVZ2mmRFhQs551Wy5lGTM2cJlF94ywkH9ww0WVjuOyazly/4wm+/oHgQK5zWZnFzIeur+zgoq9ye8U6w0Wn5bZgYn8dG8YvDCQYSCiJSRgHLUgwMoyCyHVrE2eevlTafMllDvam01JYnpYNZ6M32jSmMxMbrKXI0l4mRP2gBueHQsGICcy7Syideb9lJgr7W0j73EQ3Ibzfx9ym2cxqhlczEbxJ94738XXZmtRlqpueX+fIkgSbmbRmPtHaWvUxm+uE3v0Jp/bzEl0npvcnvk5R5yyLeeI8K6Ra5UDMc27sm9o3tS4PzEVXphOb7hyvyIsy4lCKuolZkQwldoXEqKalhTanNmH9UNY/mIKJQXFt5NQRztyxMwPzbjy9GZ5niFJXXgC9BSdYV3Wr/FNMQ991o4ZVP2hTdxFY1w0i3214nRv8e1zn0M35WnrBY8VwjNI/VEzxpsHK15XBlFOHjdl9r1u0GmZPy6TxkbxNTNPihNB5x5taOHVaa9n8oB/9I5q20RDOr4m/s7vRoyO/21vZ3XC8K8BMSt5nCbbhIQ5+UjA9tVVNrualS+2jaQL/HSf+IifeljghPml7tAHFQyL86DYokU+oH01BaXskoP83UDx/TVCOj3ter7sWKExk5ypb5ORsyIENcMyDMb+6/E1xOK8yYSXExvwEi/z42+LHJX5cjyTIR+DSmC6ONDPAnuBIo7Yz0qwLUK/b7VF/k5GGHrju1eUv3oHnboxMuIhMsP2pKfRJ7EYLQ04zykyJQXRc/+kQs6W5iQQNMe49xLyOu9HRaim43pBzKFiWHw558h7++hNOsfYpUAKfflXoSqEI4p9tzFF7kaNw+xwR6vm+v6Rx4jaNZiBFlMbh/w0kStxHAukUmxh0lpdiNod99xXgsq9IJ2c8GYJh1WBooNLwac3cKS80/wyuLn/FSc4AZ2gj5ACzyjQwKLEIyWQoRcrVC4xI3vMUjARcO0/j9uGI60Rl5xzGQ2ZgyEpcp/L0BaCPiawUyHEBY6lSvb8xw9H1KlJWRYpFma8m2xutJm8wTGkUuos63QsJiWby64bFBxi2JXx3C2R7M0inNWDp9y3o54J1Wtjy0J47nNquvQ7FRe+x561eh8IY44OoHdwnrn0vDF4v+9gtXT/6pWu8vLMSPV5fCL3g4XZYPP/Ii+PdDstzwJS4i/oj3pL+iGIEkja8Bm7gB+ECr24cRyS8uSf4LOSHG62tY+PHWjq/yd5zMYFEjrji6cbzPSGL0BD3AaiJfddz/Q9QQ1C/kueiWtfHxn+s5c9rUNyojI9Q0iWCVZo3CGkwQw4YXJh9+LaSBuOtP7tBU+ix1aT8IuFa2zMdY0Vn7+SbN5Aq1jeADW0hhL7EAY+PMj7eXIASercCJZsdaPg0boc7DbrToE9xcvdWHO/RR+wODypDe902iYKdDH0WpC6d4JBtHeH4QeC1d0L0oxKihTTbE6NLhzdkW6c3t9DZqdGPSI2ivBSV/ZgIWFmKjOt6q1SzLIVSsKwQkxcwzsyw1qSNdLU7n9pwlqICBYa+vsemsB4EN4bjS+X8vQYsC1dbEKThBwRpsNEM3I6DgLbjnSDdCdKnN823VwjS8BG7wwML0jsPqHeC9KmRGi2pivaWVEVECfHsFtpOkP73gvSE81TDsMpZMd2N2nzuj5fQiR4CnZ0g/Y8FaY8lRoNU9TF6VgyA5efZoJJVo0b7QsrURmsjVQ66UgP+Co51wqzIXJSnkGSGp/twgvpWwaDiegsH83TpdIds63jn5he0ceTZjyBvkXj785Lp07NAEcfsj24YO0ZoJtPN9wOAW+DcVagH7x+yMonMOVz99DOMhxN7RFAvzuAYhV+mh3UEv8BeNOsDPzRnCU14fYBgbwvLFC7dSr0Pa9Zti18tr67b1eXvzV7G1eUf9puclKMZV7Zj275v+3VmPxLDvpzyJEs5lv1E4iBwnmfGftNjZLFe/3bm/xBx5n8aSYT6mpXfjOri5Azfjjqsg0ociJoucsPEqf9H8/JvUEsDBBQAAAAIAAxejF2WTxLZ0gAAAM0BAAAgAAAAcHB0L3NsaWRlcy9fcmVscy9zbGlkZTMueG1sLnJlbHOtkTFPwzAQhXd+heXFE3ZaJECoThdUqRITlB9g2ZfEIjlbvmtF/j1mQCRSBwbGe/fue0+63f5zGsUFCsWEVm10owSgTyFib9X76XD7qASxw+DGhGDVDKT27c3uFUbH9YaGmElUCJKVA3N+Mob8AJMjnTJg3XSpTI7rWHqTnf9wPZht09ybsmTIdsUUx2BlOYaNFKc5w1/Yqeuih+fkzxMgX4kwNMYAL25OZ65YV3pgK7Ve6ivTg64R0lxvtv3PZpgY6O07eVXsV15a7n5qmdUX2i9QSwMEFAAAAAgADF6MXT7T/VXSAwAAuQgAAB8AAABwcHQvbm90ZXNTbGlkZXMvbm90ZXNTbGlkZTMueG1srVbLbhs3FN33Ky5mo40yYzttUQiRg9ZNWgOuY0AKuqY5VxrWHJIhOZKmK39EFy3Q/py/pIeckWUnLuoAAYR5kPdxzrl3LvXq9a7VtGEflDXzyXF5NCE20tbKrOeT98u3L76bUIjC1EJbw/NJz2Hy+vSrV25mbORAcDdhJuZFE6ObVVWQDbcilNaxwd7K+lZEvPp1VXuxRdhWVydHR99WrVCmGP3dc/yd58AmigioTwXxzwliVysl+UcruxaxhiCedQ4aGuVCcQpucqHrdA9u6ZnTk9n85N3CXfm8fbm58qTqeXFckBEtz4uiGjdGs2pwyg/VR+7r/aOY7Va+TXfAot28OCqoT9cqrfEukhwW5WFVNu+esJXNmyesq32C6kHSxGoA9ymdkz2dhVY103kr1kxXWkhurK7Z0/E9zz2D4C6svAlkLBgmQQbC9xaDCunuGoq9Q/Cg6/N2XSDjLqXcK5Ssqoe4gtvLNyD+b9wv97gvc1M+RHzyJRBf27of8SJV+H1efOiEj+z/F7ybxd0P8E6JU5S8KGY6xEXsNecXly4ZWjy9u/172ahA+J1podqzhuVNSb8yCc/kuQv4hCg2TEG1TmN5jT6m9+eETjV1v2QJ0KJbN5G6QHe3fwzGUIe06G0XSYyhF2wCamyCgvFgqkyILGqyK6RSZoPQ+3TbhlmXqaVibiyfrxm6+4TFEg61Wq0YmCQnMtvGkrZrEDMl/Yz1KbEAVKwpkwwEOauV7MeyJTQYOOQwmqyhrYoNtTZaT9K2mAQNwKsNogjMoQYO2aKxoCmtiQAePtqLjfL1C4ey9Yis+5IWrFneE+wCLHXujKwYhzQTKVq8ijgCubv9Kwy4MtiSwNQk+55+60KkmoP06jrJBZ9GOEwgrqdgnYyUJ7sFGetroEtcEOQmx4PiKSvvRK7qh45DHkmfo/jQCsKELbCmlIgmo+4PCTDMaCv6MKMLdcPYkRazn+ty/w7BDmuXzHWgpmuFQTtsFG8z34wfBfpTZx9IkupXswZvLyLfNx26qfMQtRU3PIi6UkZomEqVtJ3mdF0o6Q0y9iNyCo3dpobpp5Ahf8+jMhLYtECdpulIOmxIlCoVuyatQhxWTZqeaGaH6N9jR61IxYRTPyI+zcaDcDifVqP3W+VRTAwTnBVJuQsbAuEYOTQK2uKBJD73uLEUuusWea67GNE7SQgxCih0En50ChlfeXf7zxPlrQ4z4xmj7+vHI/uya1GFRxPw5Rea2Qg9zsBvPm8Gjiyqw3laHY5Yqf0vwr3bZGA4tBHwLC85fJgjroNJNf7vOP0XUEsDBBQAAAAIAAxejF1G0uydzgAAAL4BAAAqAAAAcHB0L25vdGVzU2xpZGVzL19yZWxzL25vdGVzU2xpZGUzLnhtbC5yZWxzrZAxa8MwEIX3/gqhRVMlO4VSSuQsIZAhS0l/wCGdbRH7JHRKSP59RWkhhgwdOt57d9973HpznSdxwcwhklWtbpRActEHGqz6PO6e35TgAuRhioRW3ZDVpntaf+AEpd7wGBKLCiG2ciwlvRvDbsQZWMeEVJ0+5hlKHfNgErgTDGhWTfNq8j1Ddgum2Hsr8963UhxvCf/Cjn0fHG6jO89I5UGEoViQD8AFc8VCHrBYqfW9vlhqdY2Q5nGz1X824yl4XHT6Vn6Ml98eZvH27gtQSwMEFAAAAAgADF6MXW9iUd67CQAA/YkAABUAAABwcHQvc2xpZGVzL3NsaWRlNC54bWztncly20YChu98ii5elCnHIXrDooqc0kK6VOXIGkueqpxULaBJYgwCSKMpSzn5NA8wybukao55FD/JNBYuImiJTEOiSfeBBAj0QgBfL3//aODHn25HEbjhIguT+GAP/mDtAR77SRDGg4O995e9l+4eyCSLAxYlMT/Yu+PZ3k+vWj+m+1kUABU5zvbZQXsoZbrf6WT+kI9Y9kOS8ljt6ydixKT6KQadQLCPKtFR1EGWZXdGLIzbVfx0lfip4BmPJZPqjy5LRKySSNLvhz4/SfzxSKVVJiJ4VCSaDcM0a79SR+ZfREG+zNJLwXm+Ft+8FulFei6K3Wc35wKEwUEbtkHMRvyg3e5UO6pgnTJSsdJZiD6YC5KlZcB60miS9Dvuq9M/iDiA01yWZjFJIyuWbP+2L0b5Uh0zuD1oW21wl3938m38VgJfbYQIetD2aBv4aqftUteyiiCdWfxUZPI1T0YgXzloC/V/2vl2dvMmk2XQSZB8c5ZEYdALo6j4IQbXx5EANyxSeR9BhCap3wsWxfl3nOS/y93lFt7vq9yqbCZHppbyLuJlvHe8r05XfiTFfyouPZ/myHxfXWbYnqSpQueh+iqbaUT8eMQq/OwfTSOjxyNPYxQ5J/Es8iiME7EsgWiWcxm+PPryqNN9eXuUBHd5vGu1VLwIGR0nUXGJWewPE1UUfCnKKx1l8iKPWPxIiy8Vg0WDeBqoU+zozBLuTMD8Mp54guelQukouQXoHpwgT6q4KutiahPLcktWCXWQtQisZVGXWCWvswB/H9cZdDO+aif4o2Cqjsp+HTPBywuWHo6lilklWAZ77HRH7ZLZi9Qv0/DPfVlecQjRrOBVITpF3Dxk+aXSyX5TQR0VEFxPif9icUMnJ+Sot7S4qfouBvIu5X3mq2t4rCq/JGJZFVaUucpXFs5/ynLj3+OELHKCG+IEEuhgVIKCFRHEvQ+KSyAibgWKgyFF3xoomKwISrfbw72jlUBhUXgtwkVOLpJonLeggAl/GEp1IseCa6NDF9EhTaFjQeIVlYhCg1rIQ4uVzIStLaxkRDOVzKrs9I6OeojoVDJ4H1ufP/1u71uWNjL2IjK0+VbJJtCz3IXapqxgKmIUOhbZHmIaapYgLYmxHiHm0DtyT5b3AlerbY4jFo6Oh9z/AP76E1yoow8AguC70zgbC9X/4f/Q5shZ5MhuniN1alVLvsARJa5NJhwRCPMW7BvjaNWaR79787bXe3N61gWfP/0B3p4dd7WxcaeaLRnHAQ/ATLs5WtptHhvbJmgRG9XTcaDtltgoPQftR+uf/B++uwdPvjIIqiNgwb/boD+KlLRXZxs4s8tXhV1Z9SmJ2cV4ueoDH9V+6jr0sWtNsE0P62kYofjVC0WvPo7hPl9ZsDF9uvGMB/o+ZjxjyzCF1mKT7zXU5LuerZq/klfXxQrZBbHhORRaZH4EbieafMttfERDW6hSkKpY/h0IqhHgTLvNh3ARHGg1Tw6iGLoO+jbIgauTg61nEh3nUGnUcwqyu1gOuQz9ls8EeAGGyUh/pAOiGkOwIYYwRI5qEUuIkGtbiwOqqmPl2Ns51JFX901IDoSei6LP//mvPiz4yyoDIq2uFSYeziWp0RlGZ2xdB44sMUzxMxaHJ5UatnVIe0vANFJjC0mtGRuwKWcDO8SzKmPDiI0Ni43j4Tj+AK7vgB+xcdZAL7HmbsCm7I15bhDyLOtb4eZrlBqpOtpYggOQqXMYJnHLH4ZRoH6XHCnRMeKSBUwyfaRqRgdsyumgnmtBxzbCY3eExwP2BtT0NzChHraN8DDCY/u6c0scDqhpcaxVHIzwMKSuRCqqeRywKZPDti3o2a4RHl+D8OiOrnmg3dyjmrGBmjI25mkxcmPDckOqk/6S58jkcz5e4pfZiEVR67tUJGmS8eB7IIc8Bn2R/MZj/VurUM3rQE15HarewQU1RnLsiORAD3gdSM/r8KDnujY2ksNIju3ryC3xOpCe17FecTC3VRlSVyO15nWgprwOj1Di5jMXjeTYvOQ4HopkpD8ejWoWB2rK4pjHxWiOTVsc+XzzTOY2x406i4nKX33xVqyi3/DqJr2rMACqSpVc6HNV8znQE8zoKOXFgua4NzPIzOh44hkdZ9MJHd1/dd/9Av75vntxefr27Htwcfmue/hz90StdM/B0S/FUh+sBzwRpOeJVBMTwRSbxUmKDqU2megTF7mPV1hGn5he37P0+pZYIkjPElmrNDypPMHkBHuekSe7ACquOSKoKUfEoaq3Wd68TzAmiNoLwKr6jbq7191cQ50Q+lzPJ5CCs1EUSvD+VLvJxzVfBDfli8wz40GIyaJEmWfGVSqGejvBzBoS5dlmmY8zLkAgkjRIPsatF8AfMqnPTs38wE2ZHwhRl1aeWt481oRI2UX8ts0P69nMj0//04flAfMD65kfiBBIqllBRlwYcbFVfbYl5gfWMz/WKw7mfitD6mqk1swP3JT5gWzPIZPH5Bl5sVl5ESUsuKomlv/1J/CTQH+yB645IbgpJ+QeO0ZmbFZm9FgmD89PQZT4H7JWBVHmJ2kDCNVMD9yU6UGg51iebcTG7oiNB4wMrGdkEOx4XjUTyIgNIza2qgu3xMnAek7GesXhScXGoeMeGbGxG6SSmpWBm7IyiI3tyXMQjNjYsNjwkxsu2IBfqU+sPyJNam4GacrNuIeN0Rmb1RlvVNt1PGQqqFKor88vX9rgzThmLTnkIIk5OHzdPbsEmeSpPlI1k4M0ZXLYEFMbEaM7dkZ3kAdMDqJnctgYurSaDmR0h9EdW9WbW2JyED2TY73i8KS644EbPY3u2DZS66/paMrksKlDaPUYBKM7Nqw7LpMk0n9aLqnZGqSxV3TM0+JYNB+fNnJjQ3Ij4/mrgOZMsQGXV/zW51nW8vNXd1xNn8Cc7w0E68urfpxE+oTVXA/SlOvhWg6Bk/vzjPrYBfXxgOtB9FwPF1HHwsioD6M+tq9Pt8T1IHqux3rFwdxiZUhdiVRacz1IY+/toBDnk4SN+vgK1EfZZ+Q3YcBjnzd2lxWtuR+0sZd3zONj3I/NyhE/LN8bnuVvOg/7IQ9ahX0GYq42ACnGmWzgkWm05nzQppwPaFkQ2ZO79oz42AHxQR+wPqie9QEt6KnulJk9btTHFvbplngfVM/7WLM8GPlhUF0N1Zr5QZt7STmhkHpmBvlXoT/6iRgxecXi4CpKBs3pj/oLy5uyQ+7zYwTIhv0QJTF8ORaqk8fi7CMXLZl84EqPvFAgZRIoqAYrCpBicSk4L1b9iygoeInEzyx9e1PkN2JKzojjYlMaxoPykswFydNQ8f4PUEsDBBQAAAAIAAxejF3heAro0gAAAM0BAAAgAAAAcHB0L3NsaWRlcy9fcmVscy9zbGlkZTQueG1sLnJlbHOtkTFPwzAQhXd+heXFE3ZaIUCoThdUqRITlB9g2ZfEIjlbvmtF/j1mQCRSBwbGe/fue0+63f5zGsUFCsWEVm10owSgTyFib9X76XD7qASxw+DGhGDVDKT27c3uFUbH9YaGmElUCJKVA3N+Mob8AJMjnTJg3XSpTI7rWHqTnf9wPZht09ybsmTIdsUUx2BlOYaNFKc5w1/Yqeuih+fkzxMgX4kwNMYAL25OZ65YV3pgK7Ve6ivTg64R0lxvtv3PZpgY6O07eVXsV15a7n5qmdUX2i9QSwMEFAAAAAgADF6MXbbsmMA+BAAAhwkAAB8AAABwcHQvbm90ZXNTbGlkZXMvbm90ZXNTbGlkZTQueG1srVbNbhs3EL73KQa66CJrbacOCjVykLpxIMCxBchBzxR3pCXMJRmSK2lz8kP0UqB9OT9JP3JXltO4qAvkoNXucH6++eZn983bXa1pwz4oa6bDk/HxkNhIWyqzng4/3V4e/TSkEIUphbaGp8OWw/Dt+Q9v3MTYyIFgbsJETAdVjG5SFEFWXIswto4NzlbW1yLi0a+L0ost3Na6OD0+fl3UQplBb+9eYu88BzZRREB9zol/iRO7WinJv1rZ1PDVOfGss9NQKRcG58hNLnSZ/oO79czpzmw+eLdwc5+PrzdzT6qcDk4GZETN08Gg6A96taIzyjfFP8zX+1sx2a18nf4Bi3bTwfGA2nQtkox3kWQnlAeprG6e0ZXV+2e0i32A4knQlFUH7tt0TvfpLLQqmWa1WDPNtZBcWV2yp5PHPPcZBHdl5V0gY5FhIqRL+FGjYyH9u4pi6+A86HJWrweIuEsh9wwlreIpruD29HWI/x33qz3u69yUTxGffg/ES1u2PV6ECl+mg8+N8JH9f4J3k7j7BdYpcPKShWKiQ1zEVnN+cOmSocXzh/s/r+12RJXdkoq0VVqTkLERWre0tf5uTLcVeyaBX9xaqoTecBinWsdccZ+v2af7xj16RyvDI7JG8oRs42mlNkyhNbHiqCQ5q5VUIPHh/nean1C0ND8bkRSesAWAq+Z8lOLLqjF3XNKyJalFE+CX6yWXJZejrB2i9ThXhi4qb2sBKbm0bELE9GHvSCh0WmN6jzXUdj5TOJ9A1BxFKaKY0LZSsurQtaP+KcAec7t/7DCQaYDBj+m3BNBC0MUmC/90+W62WBA2AhhgKlmqkPL3LII1OTGDXQDJPjL40Sg0FldmnjARQF43IcIDasLJq+cIuLBaIRKBSdJ2vebyCJkDkn+4/yM8Yk/E9JDYAIlEnrESsY+EsgfWqzHdoDjSetcEUtBQJtl628D85Ow4FQbbq+MrjCjYLrccKjgG7aLcCOxLjPCyaQOAoOVjlTJ5abeYrllQMvrccEhkT2gRwVat0Z2AlTlICX+aZfYgNZkSiY4N+eTq6iOVyqNWuh3TLFIUGuMH/JcixHfzWUdJUu0ooiCxuZN3jUHlfOQBA2TizYSbpywr09UlRZHCIENQIgySBpSEiHciRSat7jgb4XWGDeqt5tyYWqh6wSY17zZPVnyssrSNLvt8AuNELDWKZZsY0npEobKbl9I5M8ls1KXTkbePlCeKroD7osIrrZeiIz/Mb49e01VjRNYJjc8d0A1dyeiXWhmMEyY3cZO4ELkwKQt0T+rxoNamb/VUv0N+vVquISbSEWpmt4lwS0uYo85pFn7OTd7m1tl3oEo0c1qjiYW8mB7u/3qGiOKwAV+wyH/8+gV0nUf5q33+6ju9geC63+hn/2+j91kUh6+D4vDBILX/KNzNJgPDJwgcXmSRA3c9roNK0X9Fnf8NUEsDBBQAAAAIAAxejF0x5fSszgAAAL4BAAAqAAAAcHB0L25vdGVzU2xpZGVzL19yZWxzL25vdGVzU2xpZGU0LnhtbC5yZWxzrZAxa8MwEIX3/gqhRVMlO5RSSuQsIZAhS0l/wCGdbRH7JHRKSP59RWkhhgwdOt57d9973HpznSdxwcwhklWtbpRActEHGqz6PO6e35TgAuRhioRW3ZDVpntaf+AEpd7wGBKLCiG2ciwlvRvDbsQZWMeEVJ0+5hlKHfNgErgTDGhWTfNq8j1Ddgum2Hsr8963UhxvCf/Cjn0fHG6jO89I5UGEoViQD8AFc8VCHrBYqfW9vlhqdY2Q5nGz1X824yl4XHT6Vn6Ml98eZvH27gtQSwMEFAAAAAgADF6MXeBqOVVBBgAA/iUAABUAAABwcHQvc2xpZGVzL3NsaWRlNS54bWztmt1u2zYUx+/zFIQxIC2QRaK+LBl1ijiJi2L5QpIN2FXBULSthqJUknLiXeVqD7DtcnuO3e9R8iQ7lPyR2E7j1m7QtPGFPshzDknxR+pP0a9eX6Uc9ZlUSSaa63jTXkdM0CxORLe5/vNZ+8dwHSlNREx4JlhzfcDU+uuttVd5Q/EYgbNQDdKs9bTOG5alaI+lRG1mOROQ18lkSjTcyq4VS3IJQVNuObYdWClJRG3ony/in0ummNBEQ0XnBZGLBMk6nYSy3YwWKcSqgkjGy6Cql+SqtgUto6c8NmeVn0nGzJXov5H5aX4sy+zD/rFESdys4RoSJGXNWs0aZgzNrMqpvLCm3Lu3TFReGc6GdkahTxiFx9/lDOFxKXOLGMVQ5Zk0rjoyNWdoM7pq1uwaGpijZdLYlUYUErGDIxxEfg1RyAxCP7Tt0sSa+OdS6TcsS5G5aNYk1Kdm0kl/X+nKdGRiklXGk7idcF7eyO75DpeoTziU3cKOM4p+x4wLcxSZua+yqxTW6UBpw2JGLYOzHnBW+Z2wDjwu05KyTmXXs3GJhFLoZlwbxQRrY9WBYsaO7sOOQ/tJjcbOzsPOY4+y5ExMnNNEZHJeAD4pubKvWl+1Om/oq1YWD4zfOZyBF6n5TsbLLiaC9jIYClTLqqe50qfGsbzJywN4EN4VYyOrzLAmga0RmPfj6Y7wPAOUWtkVcu7AiUyoslc+FdPAs+2wYtXz6449Daxt+6FnV7xODD4f1wl0E75mHvClJDBHqQ8FkazqsHy70OA5DFiZPfS4ea1i9jSnVQx6THXV4xg7k4E3tLBKX2NZHSCO+g1M62CIzsfE3zvcnN1dr9WeO9xgvhNID3LWIRT6cAcmv4wTNbSVVal6a3fv4Mgk6Cr580jxpklxV0QK9nDddSpUXGDCC++iEnrY8cIhKnUX+873horrLYjK3l7bbbcWQoXw5Fwm06QcCYY+FEyZ9+gGCIgY6cyclqbHn6bHWxU9NvaiciYBOnzbiZzpmWaE1xOcaeRqZppF8Wm3Wm3HW2amCRq2fXP9Z73h2ksjE0wj46/+1RR4OLLDqQmnmmOGxAA6tvd0iFnRuwn7FTH2A8RsR61wd74UXGzC2eEkSXd6jF6g//5Fp9D6GDkYvXgrVCFBBLGXS3NUHyvwrBAxi9FEiQdLKfFbHGEvcIeYTDjyPc8ORi8uN6rXAzd6ACRTw5M7NJmLbjxsAYnf11An5bBQg8eP6pP+HNourOFhwbDnuvM1PLqEfD+s+w8JE88N/O3ZGM+y/6uX/eHsqrT+eGMhcP0vtzp1vV03iuaT/bw6fVqYRtMSIFyRBAijAF6HFa5B6HhRcBdXL3LCAAe3P6d8ExLADheVAA5+rDXHzfXfBwNECbSfKNRLNAIvUibkRF7cXP+ztATA9jRI0epBcjCsLiLnIyA5UR3Xo4c0wNMgCS9MEg4eS0zuZ91ENFCa6UwimqW5ZD0mVNJn6MUxfrm2dvP7H0gxImnvXQ7x6QB1EhErBCq0UAx5m84G2qY0ic0Hao52SUq6rPTqMv2OXVGmFJJMF1Io9AO0q8yjWczMp/ekkzCFdI8hmlTft9fWjgoNFWENtP/2p739X9HO0S97J3u7a5MSje41odAwPNy2D4/2USxJR0NhJB4szz++XwNje7kXP3YC71kFP6vgJygv8LzNmeV2Zz5tOHxRIdxu1XHoPwvhb4LUmX0avLKNGjd0/Gct/NVo4eNeJhhSOuNMoI6Ep5oOUCF4Ri/gvQ2qeCWCeGY3B69qO+c2T44Hv4/y9CyJv6wkPoVORrQAnFImN5Ayt5X0vV8NGwULYpQXqtwFGkpVfxOXHpALupRmIHhBnX4oEgmil6Ahn33WSyhns8L38OhsWvxCRKN2FUlilHOSCD7YMGs/xWhm6nFz/deayKCQ99D/UBXEmdamFZAIS0UNxV0ydqGWHw0zu1N4VdtTt76L+XXs27P74FHdCUebDb4XBt/fZkNoP9JgOEiUSkQXxUyThCNYJJL0POkWWaHQZSbNf6WQQdxMwJQTWNANTNJkQxQ8DhkDNHtFSgSQ2U/Y5SZ6q5FgZjx0wVIxtbkQkdbkj0nW5L9KlMsDkh/1yyqnhnK5UyblUJWqV2+ZWOXft7b+B1BLAwQUAAAACAAMXoxdxh0vadMAAADNAQAAIAAAAHBwdC9zbGlkZXMvX3JlbHMvc2xpZGU1LnhtbC5yZWxzrZHNasMwEITvfQqhi06VnEB/KJFzKYFAT236AEJa26L2Smg3oX77qodSG3Loocednf1mYHf7z2kUFygUE1q10Y0SgD6FiL1V76fD7aMSxA6DGxOCVTOQ2rc3u1cYHdcbGmImUSFIVg7M+ckY8gNMjnTKgHXTpTI5rmPpTXb+w/Vgtk1zb8qSIdsVUxyDleUYNlKc5gx/Yaeuix6ekz9PgHwlwtAYA7y4OZ25Yl3pga3UeqmvTA+6Rkhzvdn2P5thYqC37+RVsV95abn7qWVWX2i/AFBLAwQUAAAACAAMXoxdbun3Pk4EAACwCQAAHwAAAHBwdC9ub3Rlc1NsaWRlcy9ub3Rlc1NsaWRlNS54bWytVstuGzcU3fcrLoQC2qga24mDQogcpEldGJAfgF10GdCcqxnW5JAhOZImK39EFy3Q/py/pIeckeQ0LuoC2cyD5L33nHMfM6/fbIymFfugbDMfH04PxsSNtKVqqvn455vT774fU4iiKYW2Dc/HHYfxm5NvXrtZYyMHgnkTZmI+qmN0s6IIsmYjwtQ6brC3tN6IiFdfFaUXa7g1ujg6OHhVGKGa0WDvnmPvPAduooiA+pQT/xwndrlUkt9b2Rr46p141tlpqJULoxNwk9e6TPfgbjxzempWP3l37a583r5YXXlS5Xx0OKJGGJ6PRsWwMRwreqP8UPzDvNo+itlm6U26AxZt5qODEXXpWqQ13kSS/aLcr8r68omzsv7xidPFNkDxKGhi1YP7ks7Rls61ViXTmREV05UWkmurS/Z0uOO5ZRDcwsq7QI0FwyRIT3h3olch3V1NsXNwHnR5ZqoRIm5SyK1C6VTxGFdwW/l6xP+O+8UW90UuyseIj74G4ltbdgNehAqf5qOPrfCR/X+Cd7O4+QHWKXDykhfFTId4HTvN+cWlS4YWTx7u/1xwJMMUarsm9Bx9bDmk8kRjlhRtuk3pjLStSDUkAtnWk7HRepLWoEtqboJaMck2RGugAdqXguhm9HD/+3lHUnhaw65WMXvIC074uwl5xuNtaxyspBfyjsvpw/0fqZJiriefrxmx+wL8LyJKSFYzra2/W2oQCJFdwBWOzZROlQ9xApgoLm1FGfJhZ7WSHQWJfp3SDeDnZdReE8m3aG0C0hqIubFtVVPJUSg9oWDThhRaBzzAmbV4erj/jQJ4yPrD4Nlz9IpX3IeL1tEy66NFG7C49NZgR4UtEtvobpJVqzh+4I3kgFMMcoOLfmnAmtmkoJiIeXexOM/vGKtqqbYmK3RUI3mW36Tq5xgZ5IhuOSUho8GuiDk7QsYWzPboyxwPsMKa/YwW6o6xKy3CcDmhd739y+nRhN5KmaJFoem9SE08oW9fHR8MuCe0VrGmJg2YPj+Jqmjo9OJyQRjTy5gKoexStXkA5/X0mRVwzdLClxQBIQNacleE2+JzdarpRBDrGvJl9U1HbaNtqrdUjanmQBYZicrw42r4LJOgo9v05cpyDwIcTw8naRcksmvw2rleca2k7rPVc05ahq2WKYE7PZ3GtyXVQRYrJy0HSFlAihINpA6kGgu0k9RJIbOHvgDOGyQQPpOh519Z5nRrjnFoyNwmAvqXtGbGPFqDpE+HjV3hO/lcyd/Cl1pmd0uEDNmJUSHAB2EmDO2YvugJlzC3qmpt2/cJetSW6RSS4Q2F1le9OnvJRQC2lDPQRz13yc9uJMGSAxpQpLGLarlgRlPXrYHqQ+XQWUSpQVSqYIV+Q3L/eoJbsR+Vz5j4Lz//Ul205hYRHg/+F1/pUwXXw+g//n+jf2BR7H8jiv2fhdT+XLjLVQZmUhn4d3nJQd8B1/5IMfxunfwNUEsDBBQAAAAIAAxejF0WgNEtzgAAAL4BAAAqAAAAcHB0L25vdGVzU2xpZGVzL19yZWxzL25vdGVzU2xpZGU1LnhtbC5yZWxzrZAxa8MwEIX3/gqhRVMlO9BSSuQsIZAhS0l/wCGdbRH7JHRKSP59RWkhhgwdOt57d9973HpznSdxwcwhklWtbpRActEHGqz6PO6e35TgAuRhioRW3ZDVpntaf+AEpd7wGBKLCiG2ciwlvRvDbsQZWMeEVJ0+5hlKHfNgErgTDGhWTfNq8j1Ddgum2Hsr8963UhxvCf/Cjn0fHG6jO89I5UGEoViQD8AFc8VCHrBYqfW9vlhqdY2Q5nGz1X824yl4XHT6Vn6Ml98eZvH27gtQSwMEFAAAAAgADF6MXSyIh2OJBgAAozcAABUAAABwcHQvc2xpZGVzL3NsaWRlNi54bWztm01y2zYUx/c9BUYbt9NYBPgtT+SMZVuZzqSpx1ama5iEJDYkwQKQLGXlVQ/Qdtmeo/sexSfpA6EvS4qtRLIdp9yIJPDeA0H8CfwAUC9fjbIUDZmQCc+be6SO9xDLIx4nea+5967T3g/3kFQ0j2nKc9bcGzO59+rwm5fFgUxjBM65PKDNWl+p4sCyZNRnGZV1XrAc8rpcZFTBpehZsaBXEDRLLRtj38poktcm/sUm/oVgkuWKKrjRdUHEJkF4t5tE7IRHgwximSCCpWVQ2U8KWTuEmkUXaayPsugIxvRZPnwtioviTJTZb4dnAiVxs0ZqKKcZa9Zq1iRjYmYZp/LEWnLvLZjIwhiuhranoc9ZBI+/lzJEZqWsLWIaQ5ZHejDqikwfoc5o1KzhGhrrX0unsZFCESQSmzSI3/BqKIJMP/RCjEsTa+5fCKleM54hfdKsCbifmk6nwzdSGdOpiU6WPE3idpKm5YXoXR6nAg1pCmW3iG1Po98yS3P9m3N9bbJNCut2obRJMdOawVGNU2b8zlkXHpeuSXlPZdOzWYk0iqCZSW0aE6y1VReKmTk69ztO7Od3NHO273eeeZQl83zunCU5F+sCpPOSjb2pval1caBGLR6Ptd8lHEEvQqXHPC2bmOZRn8OrEClhWjqV6kI7lhdF+QMeNO3lMyOrzLDmga2pMD8uT2cqzw5IqcVHyL4lTqRDla3yqTL1XYxDo1XXC2y8LFiMvdDFRq9zg8+X61x0c32tPOArQaGPkr8OqGCmwYqjgQLPSUBjdt/jTmtGsxdFZGJEZ5EyLU6IPX/xJhZW6astzQ/EkR/ANABDdDlT/EdfN/vkxG21175u0N/lSI0L1qURtOExdH48pXJiK0yp6rBz/u6io1OUSf88qbjLUnF2JBXiksCxjVYcEIUb3tZK6BLbDSdaCRzi2f83rTjuhlo5PW077dZGWqFpcimSZan83B+jMR+giIKxGEiFVJ9BbySvmNhaQd6ygtxdKQgTt1F2J6AQD9sNe7m7mUrsGXY3YjfdzaYSardabdvdprsJDhx8c/1HCIetJeMvS8bb/fjku6SBw6VOx/QzE8WAdLD7fBSzowGKeEYx+B7FHDVa4cl6Htys0zlOaZId91n0Hv37D7qA2sfIJujbH3I5EEBC7LutdRTMMJwP8pjFaI7j/lY4vqAj4nmuHqdu6QiSsD8dvGzsBe69XY++w/NbatInvXhSAxr/UkPdLIXZGjx+FMzbc2K7McjDrOHUcdaDPLrSFQoD7z46cR3fO1qNUbH/F8/+4erUNHi8d8F3vIebot7BzNUU9ZnJtLGMAOGOECBs+DAcGrkGgdNw/NtydRt26BN/cU3lq0AAHG6MAI3HmncQPfK/5ShKzMrgC5TzXU07CF5WUGP3CrJtHAahe4eCCPaI538dEiKbS8h9LIo8HTIxRhGHA+0xvditmF4dRr8OuGISUSSYEgkbAv1FKR1IVgfFKaRjwxy3gCKjMbr57Xd0c/2XzigjxCY/kROD+s3139srknwcRwnebgwmtu9WQFoB6TMc6cm6zZLtdks+7XV4UCb18ZHXXiPMikmfoVJX9k3IzjZOnND2Kiz9MrDU1lja0SvgPU0SQAE58IMwS+Ms3h4EVjZVyK52VRZ1VMHpU8PpMY8Z8Od+pFc5JWKGVSeTHei24pJB+UBFPGPoigv94Qa6ZF0uWJkFuAr3zDTH5mPg0bxXR22apCWw9gcZzSH8MGFX9e1F6d1Bp+52w/F8hcgJQ39lW7iC02rI/1KHfH8NnHqP9zY8KJseBWGrYtOvRKjBClP4O2KKhfUuF4jB9yo0fTI0dTSaEg9QAoa1iEomX6BuMjILVjQe6n3T7VEgXNFS8ABaCgkOfHyHlio8fVg8PR0V8PBAO1MC/X6yRAonbBQxKVEB/KllVkdnFC6bUNMUyFQwhjKqov4L9IEJDuIbQg87W2KVO8DRxh04Gm43AC+sDlU8WvHocxrmbbyGRxuP+Do8KJDe8RVaBaTPTalk5SNzvCOIWFzkqoj0iYnU1UR6zKVCKe/1NEzk04UuYIWtOcC2V2REHkJGnos9XK2VPh2Mdvh7lstyUfTdxUkJnuZLEC2o12edfR+9GeQU3Vz/iTJG5UCwWH8vohCTKsn0pn0ddXix700hFL1nrACEFTwrlEQyAz1uBqbW/N9j1vwPZVEqfqTFT8PyhjMqFRPHZVKR5D3TpgsmVvkfu8P/AFBLAwQUAAAACAAMXoxd7rQxMdIAAADNAQAAIAAAAHBwdC9zbGlkZXMvX3JlbHMvc2xpZGU2LnhtbC5yZWxzrZExT8MwEIV3foXlxRN22qEgVKcLqlSJCcoPsOxLYpGcLd+1Iv8eMyASqQMD4717970n3f7wOY3iCoViQqs2ulEC0KcQsbfq/Xy8f1SC2GFwY0KwagZSh/Zu/wqj43pDQ8wkKgTJyoE5PxlDfoDJkU4ZsG66VCbHdSy9yc5/uB7Mtml2piwZsl0xxSlYWU5hI8V5zvAXduq66OE5+csEyDciDI0xwIub04Ur1pUe2Eqtl/rK9KBrhDS3m23/sxkmBnr7Tl4V+5WXlt1PLbP6QvsFUEsDBBQAAAAIAAxejF1GiYRRnwMAAB4IAAAfAAAAcHB0L25vdGVzU2xpZGVzL25vdGVzU2xpZGU2LnhtbK1VzW7cNhC+9ykGuuxlvbKdJiiErIP+2Qjg2ka8fQCaml2xpkiGpFZST36IHlqgeTk/SWdIrXfbuKgL5CJK4sw33zfDGb59N7QatuiDsmY5O1kczwCNtLUym+Xs59X50TczCFGYWmhrcDkbMczenX311lXGRgxA7iZUYlk0MbqqLINssBVhYR0a2ltb34pIn35T1l70BNvq8vT4+E3ZCmWKyd+9xN95DGiiiET1ORD/EhC7XiuJP1jZtYSVQTzqBBoa5UJxRtrkra55DW7lEfnNbC+8u3U3Pm1fbW88qHpZnBRgRIvLoiinjcmszE7ppfyH+2b3Kqph7VteiRYMy+K4gJGfJf/DIYLMP+X+r2yun7GVzY/PWJe7AOVBUFaVyX0u53Qn51arGuF9KzYIN1pIbKyu0cPJk86dguAurbwPYCwp5IRkwU8WOQu8ugbi6Ag86Pp9uyko4sAhdxliq/KQV3C79GXG/8771Y73VTqUh4xPvwTjO1uPE18KFX5dFh874SP6/yTvqjh8R94cmFHST1HpEG/jqDF9OH4kavHs8eHPc9t5iA21SoB7RMfvARpqvxAXcG2wIuogVe6EOX8IE3rS+vjwGyA18wjS0sLFo96NyEcdPnYpNwI8Rq/IrAapRRdwTu41qDXFQXBWKzlCbTGYx4c/YgYAFedpmyAJqu0CbYiRAv5OGc82BGEy1YyxIHdY9bY6cKRNwwQheoIgF2ZM0waJ1BE1LZdlEjDJS9wYwHZR2haht56HE9whtTWmLdLgISCLM2NK3AJWDTVuBT1ZUNooPA0KWk9eE77QIEUg877BCQIHh5IJTWHmU25SeBwkBgIn27UaslBRb4WRmASIBAdOBAa1Ro+cTaE1QRMLoOEjG+hVbLhWymwpFU/ZXwDXu9rJZi9tqfIqBoj2Hk1IHKQNVIJgWZEUZioLDkJGCtc3IgIKijKdBDYnd3De1h3RpERe3KyO3sBlZ8SCB0NM48GnZzqA7rOzuKLESEsqHXPhyuKAXipWycmI1urEmDI+zxVWEj58e0FEqcAydj5n1HURqFop0+dX15dAV8E6zp+EgXVRtSrkiqdTzFroxMNWBXWnMZ+tVP37tbY9jLaDX/Ix7LkFYv6inKqWg1KFIPAQo2P46Rm95b4xXzBfvv77XLzq2jtK8uGYefWFBiNBT4Pm9f8bNJOKcn9plft7TGr/k3DX20SMbkYC/D79clS6idfepJwu97O/AFBLAwQUAAAACAAMXoxdPinPdc4AAAC+AQAAKgAAAHBwdC9ub3Rlc1NsaWRlcy9fcmVscy9ub3Rlc1NsaWRlNi54bWwucmVsc62QMWvDMBCF9/4KoUVTJTtDKCVylhDI0CWkP+CQzraILQndJTT/PqK0EEOGDh3vvbvvPW6z/ZonccVCIUWrWt0ogdElH+Jg1edp//qmBDFED1OKaNUNSW27l80RJ+B6Q2PIJCokkpUjc343htyIM5BOGWN1+lRm4DqWwWRwZxjQrJpmbcojQ3YLpjh4K8vBt1Kcbhn/wk59HxzukrvMGPlJhImJkT6AGEvFQhmQrdT6UV8stbpGSPO82eo/m9EUPC46fSs/xvq3h1m8vbsDUEsDBBQAAAAIAAxejF2Uyk84SgYAAKUwAAAVAAAAcHB0L3NsaWRlcy9zbGlkZTcueG1s7ZtNcts2FMf3OgWGG7fTJCT4TU/kjCVZGc8kqSd2Jt3CJCSyAQEGgGyrK98hXbbn6L5H8Un6+CHJlpRYiWQndrURSfC9BwL4AfiDhJ6/uMgZOqNSZYK3d/AzawdRHosk48P2zruT/tNwBylNeEKY4LS9M6Zq58Ve63mxq1iCwJmrXdI2Uq2LXdNUcUpzop6JgnK4NxAyJxou5dBMJDmHoDkzbcvyzZxk3Gj8i1X8C0kV5ZpoeNBlQeQqQcRgkMW0J+JRDrHqIJKyKqhKs0IZe1Cy+Jgl5VEVJ5LS8oyfvZTFcXEkq9tvzo4kypK2gQ3ESU7bhmE2Nxozs3aqTsw59+E1E1XUhouh7UnotzSG6h8yivA0l6VZTGKo6kh2LwYyL49QZnTRNiwDjctfs0yjFxrFkIhtHGE/8gwUw00/9ELLqkzMmX8hlX5JRY7Kk7Yh4XmMMp2cvVK6Np2YlMlKsCzpZ4xVF3J42mUSnREGeXewbU+i3zBjvPzloryub9cpdDCA3JpsJiWDox4zWvu9pQOorrIk1TNVTU+nOZI4hmbGxiQmWJdWA8hm6ujc7tjYz55o6mzf7jz1qHIWfOacZ1zIZQHYLOfavi59XepiV190RDIu/U7hCLxIzbqCVU1MeJwK6AqxlnVLM6WPS8fqoqh+wIOwIZ8amdUNcxbYnID5eTydCZ4ngFJHXCD7BpyoDFW1ytdi6ruWFdasul5gW/PAWpYXulbN68zg23GdQTfja6GCzyWBMUp9HBFJ6wYr9kcaPJuAtdlt1c2MmtnjIq5jxEexrlscY3vW8RoLs/ItLesfiKP+ANMADNHplPjPdje713M7/aXdDcY7jvS4oAMSQxt2YfATjKjGVta56r03B7+dlAm6Tv42Utx5UpwNkYJdHDh2jYoDTLjhTVRCF9tu2KASONiz/2+oOO6KqBwc9J1+ZyVUCMtOZTZPyvuUSorOKRoKxKEB1qbGm6fG3RQ1FnajagQBKjzLjuz5EWaC1QMcYeRmRphVsel3On3bXWeECXcd6+ryUwSHtZHx55HxNj8l+S6OrHBuoKnHloYYQMdyHw4xG5qTsFcTY91CzH7UCXvLJeBqA02XkSzvpjT+gP79Bx1D6RNkY/TTIVcjCeKH/rw2R8FUeYsRT2iCZgrcX0uBX+MIe55bzk03OHJ8jMPJhGWHjuvfClL5hG9v0FSeDJOmBCT53UCDnMECDaofBbP2bGxX1u6wUDhwnOXaHZ2XBQoD7zZB4jq+t78YYyv3f3i5Hy6uRoP76wu+493dqtRxe04UbVeljwHTaF4ChBuSAGEEPNo1rkHgRI4/h6sVRSH2r79GeRQSwApXlgDRfa01eoLTtSd5bM2jEm0eFdu2wiB0v4AKDu3wsbCCV2fFvS+56CE15jqlOotRAf5xRhVURaY15a0eVdmQo18QkXGaaajlESxiyVBSmrSwh2ipmWKiwGWQXUBaj+YCvTtEBQF/yRFJRKFpsj6M+POSE1trzbOuHQX+VnRuRecDnM3xsm8g630E+brucKe68wuvZ7e686GRuvA5BG/qe4jreU6wlZ4/hvR8T+kHhNHpKGMbmPUXvozgTX0auQ7NVoR+bxF6rCUlOcs0SM0+UXr/6LD1CqazbkrAnQxheHyCXKSFYKrVTaXICcr4kCpIrkTrGPQnA8XZOrDw1eWnA8tDOeEjEFeVRJUjvj6M3hckqLvWnBtEnmcH0VaCbiXow5vY/SUS1LvH7nCnEtS39r3+EjC3EvQBkhosqAl/Q2oitDF2yncUWwn6g0hQe/35PlzAJbgDXLbi83uLz67g5e7eaocrymku5Bhk6OvuUas/Ygwms6flG85GSNJCSN16CTWUSJIxBdUvzihHp2PER/kpxFkfvIVvNHhTH2mubx0MI7vZhnF972AU2OFko0Zz9SjAs72Vt4RZ9zVQXV3+tZ+jQxQDQZImL64u/0ZXl3/ChKjOywRY4iBFY8ET9aQ8L1i5GjoAiZWp9Am6Adq3FuIrtkAuL8R5plOkU4piRkbQTbSouwTK9LMlXeGOGs1etbxrjxYnKeEf0FiMqqZKSVGMyzJr8oGijyNYkZb75JeVfHEQMGf7583ZlvqYydek+PWsyi+HxTCV3SqpgBVv3Y+umZjVvwz2/gNQSwMEFAAAAAgADF6MXcnRFLDRAAAAzQEAACAAAABwcHQvc2xpZGVzL19yZWxzL3NsaWRlNy54bWwucmVsc62RMU/DMBCFd36F5cUTdtoBEKrTBSFV6gTlB5zsS2I18Vk+tyL/HrNAInVgYLx37773pNvtP6dRXDFzoGjVRjdKYHTkQ+yt+ji93j8pwQWih5EiWjUjq317t3vDEUq94SEkFhUS2cqhlPRsDLsBJ2BNCWPddJQnKHXMvUngztCj2TbNg8lLhmxXTHHwVuaD30hxmhP+hU1dFxy+kLtMGMuNCMNj8HiEmS6lYiH3WKzUeqmvTI+6Rkhzu9n2P5tFKsjv38mrYr/y0vJTy6y+0H4BUEsDBBQAAAAIAAxejF0kkC11BwMAAOkGAAAfAAAAcHB0L25vdGVzU2xpZGVzL25vdGVzU2xpZGU3LnhtbK1VzW4TMRC+8xSjveSSZpuWIhSRVhBaVAlCpBT17HonWSv+w/YmWU55CA4gwcvlSRh7N02hRRSpUuSf8cw33zfxeF+drZWEJTovjB52+r3DDqDmphB6Pux8uro4eNkBH5gumDQah50afefs9NkrO9AmoAcK137AhlkZgh3kueclKuZ7xqKms5lxigXaunleOLYiWCXzo8PDF7liQmdtvH1MvHXoUQcWiOpDIO4xIGY2ExzfGl4pwmpAHMoE6kthfXZK2vhUFnH29sohxpVevnN2aicuHY+XEweiGGb9DDRTOMyyvD1o3fImKC3yP8LnuyUbrGdOxZlowXqYHWZQxzGPNlwH4I2R7628/PiALy/PH/DOdwnyO0mjqobcfTlHOzlTKQqES8XmCBPJOJZGFuigf6tzp8Db94YvPGhDCmNBGsG3Hk0V4mxLCLUlcC+LSzXPKOM6ptxVKHrld3l5uytfw/jvvI93vMfpUt5lfPQUjG9MUbd8KZX/Msw+V8wFdP8kbwdh/YaiY+KIkoxsIH2Yhlpi2tg4JGrhdLv5cV2iQ1ghMIcDCCXCTCwRrJGCC1LH4qkTIaDupuMCvZhroCZN2/4J4JJJ4My33gW1bvf2/BpxAX24qYQsgButkQff5DGVg2CM9PQIkLNJ03bzFabBIVNShC5cMB9eTy678J7p+aikBuzCqHRGsR6M452NzIuEHN+V1FmgUBlXJwofRpOGi61upPBlk7mSkogfRM4Ne4fWuADMQyRF5abkNVhnzKwXL3ZI19ulMRXQ3qvllQEujacijiQTalQiX0BgC2zUlsxR5QJh0xhJivjzlWOaY1K93XxjCi5JCinB4my7+Z7skT3TfkXyQIQY55HkFr4b15aSaTjX86iuCysRGo1csorUUVVJBf2hIvTgqmR6AbWpEu4KKYOLzKyto2Mke8vP97abnw9Iz/d37BGt8vz3Fh9X6oa65G7HHD9RjxN02zMn/9czrYp8//7m+yeZS/eB2Y/LRIweeQIcJZOlb0vLa++St9+p019QSwMEFAAAAAgADF6MXRlM6vTOAAAAvgEAACoAAABwcHQvbm90ZXNTbGlkZXMvX3JlbHMvbm90ZXNTbGlkZTcueG1sLnJlbHOtkDFrwzAQhff+CqFFUyU7Q1tK5CwhkCFLSX/AIZ1tEfskdEpI/n1FaSGGDB063nt333vcenOdJ3HBzCGSVa1ulEBy0QcarPo87p7flOAC5GGKhFbdkNWme1p/4ASl3vAYEosKIbZyLCW9G8NuxBlYx4RUnT7mGUod82ASuBMMaFZN82LyPUN2C6bYeyvz3rdSHG8J/8KOfR8cbqM7z0jlQYShWJAPwAVzxUIesFip9b2+WGp1jZDmcbPVfzbjKXhcdPpWfozX3x5m8fbuC1BLAwQUAAAACAAMXoxdWqAOraMFAADjDwAAFwAAAGRvY1Byb3BzL3RodW1ibmFpbC5qcGVn7VZrcBNVFD67ezcpbc0QKC0UB8K7MsCkLUIrAiZp2qaUNqQtr3GGSZNNE5omYXfTlk6dkfpA/SMP338sBRUdZxxUtKCOrSKgowOIBQoMYxG1+Boeiq+BeO5uXkAQlL+9O3vvl3O+e+75zr1zN5Fjka9heEWprRQYhoFyfCByWttts1hW2R3VpbZKKzoAtNudoZCfNQA0BWTRUWY2LF+x0qDtBxbGQAbkQobTJYVMdnslYKNcuK5dOgIMHQ/PTO3/15bhFiQXAJOGOOiWXE2IWwF4vyskygCaM2gvapFDiLV3Is4SMUHERoobVFxCcb2KlyucWocFMc1F5/I63YjbEc+oT7I3JGE1B6VllQkBQfS5DLQWdjHo8fmFpHRv4r7F1uQPx9Ybh2+m1FizCMc8qt0rljuiuNPltNYgnox4f0g2U/tUxD+FG+tMiKcDsCM8YmmdymfvbfPWLkOcjdjtk221UXtboL6qWp3LdjUGFzminP0uyYI1g4mIT3kFW6WaDwduocRK64V4nDdcHo3PVUjNNdZYnDavpUqNw4mrnRV2xLmIHxODjmo1Z65L8Jc51Pjc3pBsj+bADQb8VZVqTKITJEWjYpe9teXqXDJHxk1U55KVHl+pLcpvD/mVs4i5kW1i2FEX5Rx0itYyNQ65IATqojH50W5nCa3tLMQLYCnjBAGCUI+9CwJwGQzggDIw4xgCET0e8IEfLQJ6BbT4mDugEW2peXaFo+IEo0GZPUhn4yqpOeoKZ6OcIMkhRlKI7zxSSeaTIlIMBrKQ3EcWkBK0FpN58bn2pPXpWmfjcdZAGKNS3lIwb8gN5yXW6xBX+VwHnjx31ezgdTkLsXySKwASViDGnJmsf1/7+6MTMfpI9/2HM/e1Q/XN6suf4Qf5Puz7+ZMJBn+CP4lPP5gwN7+SURO+PiUPKSmDZA29+MrgxH4AecEk3lUregIbchMeWglhfdWlKuiYkbAajxp/NvYZtxi3GX+8psopq8Rt5nZyH3C7uN3c52Dgerhe7kNuL/cG917SXt34fMT3XtEbU0s9qWotgF9n1o3VTdKV6MbrpugqE/F0Obp8XbluGnrGxvcteb1kLT5YgX2sqqnXUnl16PVBi6JAUiocgLXXnP/obDKO5BPbNae2iJ7lGENj1ZRoTGDQTNcUa/I1FRTH8tNMQ18x9tarTp3rBgqEJFayzpnKqaNnlc5uVnwSCLLQKtOL1hIMrRV9DV7ZUGA0zjWY8FMlGGwB16wZBqffb1BckkEUJEFsFtyzgH4H1Sv6okP5vjHZBxI2eTHA/F/wzjqYsK0MA7wuAeTMTtjy8E4c9SJA9xxXWGyO3vkM8wWA5CksUH9lmvFuOhWJXMT7SrsJ4PLGSOTvrkjk8laMfxKgxx8ZANna6vMALF5Mb31IA8LkAk9n47uAGRvHpUweXuAUswDrfUCi9qro2uXR3+rIdrIxBgOdXJzdQ6mRE2Ch/x5uq9EgtxuDifSAPg16GOAYPbB6htMzkT0wHnPlVULsw8qwHOE12rRh6RlI2DkcWIbjWMLxPEFpzAPoB6LnR0zIN2lGLnFqJ67JKli3cUvaJPOO3lGOQ+cmF9aLHcPSs3NGj8mdMnVa3l3TZ989Z25R8T2WEmtpWbmtoqa2buky3F6XW/A0eH2rJTnc3NK6tu2hhx95dP1jjz+xafNTTz/z7HPPv9C1ddtLL7+y/dXX3nzr7Z3vvNu9a/dHH+/5ZO++/Z9+9uXhr/qOHD3Wf3zg9Ddnvv3u+8GzP5y/cPHX3y79/seff1FdVGespdSFRWBYQjiipboYtoUS9ISfkK8ZYVqida4ZObFgXVqWeeOWHb3DJhU6zo2qFw+lZ0+ePTDlPJWmKLs1YR3/S1lcWELXccjk8MDpOT0shCtX8qCTfTAdhoahYWgYGoaG/zhE+v8BUEsBAhQDFAAAAAgADF6MXViL6q8aAgAAwxQAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAMXoxd8Q037AABAADhAgAACwAAAAAAAAAAAAAAgAFLAgAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAMXoxdixT843kBAADbAgAAEQAAAAAAAAAAAAAAgAF0AwAAZG9jUHJvcHMvY29yZS54bWxQSwECFAMUAAAACAAMXoxdntCOee8BAABtBAAAEAAAAAAAAAAAAAAAgAEcBQAAZG9jUHJvcHMvYXBwLnhtbFBLAQIUAxQAAAAIAAxejF0HdKtrXQIAAHQNAAAUAAAAAAAAAAAAAACAATkHAABwcHQvcHJlc2VudGF0aW9uLnhtbFBLAQIUAxQAAAAIAAxejF3SZ+SYVgEAACsIAAAfAAAAAAAAAAAAAACAAcgJAABwcHQvX3JlbHMvcHJlc2VudGF0aW9uLnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXVycRxREAQAAiQIAABEAAAAAAAAAAAAAAIABWwsAAHBwdC9wcmVzUHJvcHMueG1sUEsBAhQDFAAAAAgADF6MXWczJo2bAQAAggMAABEAAAAAAAAAAAAAAIABzgwAAHBwdC92aWV3UHJvcHMueG1sUEsBAhQDFAAAAAgADF6MXZMKbXUhBgAA5x0AABQAAAAAAAAAAAAAAIABmA4AAHBwdC90aGVtZS90aGVtZTEueG1sUEsBAhQDFAAAAAgADF6MXdj9jY+lAAAAtgAAABMAAAAAAAAAAAAAAIAB6xQAAHBwdC90YWJsZVN0eWxlcy54bWxQSwECFAMUAAAACAAMXoxdpi2iNe4GAADSLgAAIQAAAAAAAAAAAAAAgAHBFQAAcHB0L3NsaWRlTWFzdGVycy9zbGlkZU1hc3RlcjEueG1sUEsBAhQDFAAAAAgADF6MXRnL8fkNAQAAxgcAACwAAAAAAAAAAAAAAIAB7hwAAHBwdC9zbGlkZU1hc3RlcnMvX3JlbHMvc2xpZGVNYXN0ZXIxLnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXUuJUFfAAwAArQwAACIAAAAAAAAAAAAAAIABRR4AAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQxMS54bWxQSwECFAMUAAAACAAMXoxdgGXhiLcAAAA2AQAALQAAAAAAAAAAAAAAgAFFIgAAcHB0L3NsaWRlTGF5b3V0cy9fcmVscy9zbGlkZUxheW91dDExLnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXQD97A0qBAAABREAACEAAAAAAAAAAAAAAIABRyMAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQxLnhtbFBLAQIUAxQAAAAIAAxejF2AZeGItwAAADYBAAAsAAAAAAAAAAAAAACAAbAnAABwcHQvc2xpZGVMYXlvdXRzL19yZWxzL3NsaWRlTGF5b3V0MS54bWwucmVsc1BLAQIUAxQAAAAIAAxejF0BV+iLbQMAAJYLAAAhAAAAAAAAAAAAAACAAbEoAABwcHQvc2xpZGVMYXlvdXRzL3NsaWRlTGF5b3V0Mi54bWxQSwECFAMUAAAACAAMXoxdgGXhiLcAAAA2AQAALAAAAAAAAAAAAAAAgAFdLAAAcHB0L3NsaWRlTGF5b3V0cy9fcmVscy9zbGlkZUxheW91dDIueG1sLnJlbHNQSwECFAMUAAAACAAMXoxdi2DtWmMEAABYEQAAIQAAAAAAAAAAAAAAgAFeLQAAcHB0L3NsaWRlTGF5b3V0cy9zbGlkZUxheW91dDMueG1sUEsBAhQDFAAAAAgADF6MXYBl4Yi3AAAANgEAACwAAAAAAAAAAAAAAIABADIAAHBwdC9zbGlkZUxheW91dHMvX3JlbHMvc2xpZGVMYXlvdXQzLnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXU/KghwIBAAAaBIAACEAAAAAAAAAAAAAAIABATMAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQ0LnhtbFBLAQIUAxQAAAAIAAxejF2AZeGItwAAADYBAAAsAAAAAAAAAAAAAACAAUg3AABwcHQvc2xpZGVMYXlvdXRzL19yZWxzL3NsaWRlTGF5b3V0NC54bWwucmVsc1BLAQIUAxQAAAAIAAxejF3ppMSP4wQAADYcAAAhAAAAAAAAAAAAAACAAUk4AABwcHQvc2xpZGVMYXlvdXRzL3NsaWRlTGF5b3V0NS54bWxQSwECFAMUAAAACAAMXoxdgGXhiLcAAAA2AQAALAAAAAAAAAAAAAAAgAFrPQAAcHB0L3NsaWRlTGF5b3V0cy9fcmVscy9zbGlkZUxheW91dDUueG1sLnJlbHNQSwECFAMUAAAACAAMXoxdLbQm9RIDAAC4CAAAIQAAAAAAAAAAAAAAgAFsPgAAcHB0L3NsaWRlTGF5b3V0cy9zbGlkZUxheW91dDYueG1sUEsBAhQDFAAAAAgADF6MXYBl4Yi3AAAANgEAACwAAAAAAAAAAAAAAIABvUEAAHBwdC9zbGlkZUxheW91dHMvX3JlbHMvc2xpZGVMYXlvdXQ2LnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXesXn3fmAgAAZwcAACEAAAAAAAAAAAAAAIABvkIAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQ3LnhtbFBLAQIUAxQAAAAIAAxejF2AZeGItwAAADYBAAAsAAAAAAAAAAAAAACAAeNFAABwcHQvc2xpZGVMYXlvdXRzL19yZWxzL3NsaWRlTGF5b3V0Ny54bWwucmVsc1BLAQIUAxQAAAAIAAxejF3NyorVsgQAAMISAAAhAAAAAAAAAAAAAACAAeRGAABwcHQvc2xpZGVMYXlvdXRzL3NsaWRlTGF5b3V0OC54bWxQSwECFAMUAAAACAAMXoxdgGXhiLcAAAA2AQAALAAAAAAAAAAAAAAAgAHVSwAAcHB0L3NsaWRlTGF5b3V0cy9fcmVscy9zbGlkZUxheW91dDgueG1sLnJlbHNQSwECFAMUAAAACAAMXoxdWtO0knkEAAAxEgAAIQAAAAAAAAAAAAAAgAHWTAAAcHB0L3NsaWRlTGF5b3V0cy9zbGlkZUxheW91dDkueG1sUEsBAhQDFAAAAAgADF6MXYBl4Yi3AAAANgEAACwAAAAAAAAAAAAAAIABjlEAAHBwdC9zbGlkZUxheW91dHMvX3JlbHMvc2xpZGVMYXlvdXQ5LnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXTfGNfiNAwAAzQsAACIAAAAAAAAAAAAAAIABj1IAAHBwdC9zbGlkZUxheW91dHMvc2xpZGVMYXlvdXQxMC54bWxQSwECFAMUAAAACAAMXoxdgGXhiLcAAAA2AQAALQAAAAAAAAAAAAAAgAFcVgAAcHB0L3NsaWRlTGF5b3V0cy9fcmVscy9zbGlkZUxheW91dDEwLnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXejkSdE5AwAAsyQAACgAAAAAAAAAAAAAAIABXlcAAHBwdC9wcmludGVyU2V0dGluZ3MvcHJpbnRlclNldHRpbmdzMS5iaW5QSwECFAMUAAAACAAMXoxdSHHHyhAEAADkEAAAFQAAAAAAAAAAAAAAgAHdWgAAcHB0L3NsaWRlcy9zbGlkZTEueG1sUEsBAhQDFAAAAAgADF6MXZmDKQDSAAAAzQEAACAAAAAAAAAAAAAAAIABIF8AAHBwdC9zbGlkZXMvX3JlbHMvc2xpZGUxLnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXYIgfN/KAgAAfAYAAB8AAAAAAAAAAAAAAIABMGAAAHBwdC9ub3Rlc1NsaWRlcy9ub3Rlc1NsaWRlMS54bWxQSwECFAMUAAAACAAMXoxdSR7XRMwAAAC+AQAAKgAAAAAAAAAAAAAAgAE3YwAAcHB0L25vdGVzU2xpZGVzL19yZWxzL25vdGVzU2xpZGUxLnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXRy1tViQBQAAyx0AACEAAAAAAAAAAAAAAIABS2QAAHBwdC9ub3Rlc01hc3RlcnMvbm90ZXNNYXN0ZXIxLnhtbFBLAQIUAxQAAAAIAAxejF073KKdtAAAACMBAAAsAAAAAAAAAAAAAACAARpqAABwcHQvbm90ZXNNYXN0ZXJzL19yZWxzL25vdGVzTWFzdGVyMS54bWwucmVsc1BLAQIUAxQAAAAIAAxejF1eXfeEIAYAAOYdAAAUAAAAAAAAAAAAAACAARhrAABwcHQvdGhlbWUvdGhlbWUyLnhtbFBLAQIUAxQAAAAIAAxejF0TK5vXBwcAAO4zAAAVAAAAAAAAAAAAAACAAWpxAABwcHQvc2xpZGVzL3NsaWRlMi54bWxQSwECFAMUAAAACAAMXoxdsSo3WNIAAADNAQAAIAAAAAAAAAAAAAAAgAGkeAAAcHB0L3NsaWRlcy9fcmVscy9zbGlkZTIueG1sLnJlbHNQSwECFAMUAAAACAAMXoxdvjDiE+8DAAAmCQAAHwAAAAAAAAAAAAAAgAG0eQAAcHB0L25vdGVzU2xpZGVzL25vdGVzU2xpZGUyLnhtbFBLAQIUAxQAAAAIAAxejF1ht8kczgAAAL4BAAAqAAAAAAAAAAAAAACAAeB9AABwcHQvbm90ZXNTbGlkZXMvX3JlbHMvbm90ZXNTbGlkZTIueG1sLnJlbHNQSwECFAMUAAAACAAMXoxd/A89k9gGAACHMwAAFQAAAAAAAAAAAAAAgAH2fgAAcHB0L3NsaWRlcy9zbGlkZTMueG1sUEsBAhQDFAAAAAgADF6MXZZPEtnSAAAAzQEAACAAAAAAAAAAAAAAAIABAYYAAHBwdC9zbGlkZXMvX3JlbHMvc2xpZGUzLnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXT7T/VXSAwAAuQgAAB8AAAAAAAAAAAAAAIABEYcAAHBwdC9ub3Rlc1NsaWRlcy9ub3Rlc1NsaWRlMy54bWxQSwECFAMUAAAACAAMXoxdRtLsnc4AAAC+AQAAKgAAAAAAAAAAAAAAgAEgiwAAcHB0L25vdGVzU2xpZGVzL19yZWxzL25vdGVzU2xpZGUzLnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXW9iUd67CQAA/YkAABUAAAAAAAAAAAAAAIABNowAAHBwdC9zbGlkZXMvc2xpZGU0LnhtbFBLAQIUAxQAAAAIAAxejF3heAro0gAAAM0BAAAgAAAAAAAAAAAAAACAASSWAABwcHQvc2xpZGVzL19yZWxzL3NsaWRlNC54bWwucmVsc1BLAQIUAxQAAAAIAAxejF227JjAPgQAAIcJAAAfAAAAAAAAAAAAAACAATSXAABwcHQvbm90ZXNTbGlkZXMvbm90ZXNTbGlkZTQueG1sUEsBAhQDFAAAAAgADF6MXTHl9KzOAAAAvgEAACoAAAAAAAAAAAAAAIABr5sAAHBwdC9ub3Rlc1NsaWRlcy9fcmVscy9ub3Rlc1NsaWRlNC54bWwucmVsc1BLAQIUAxQAAAAIAAxejF3gajlVQQYAAP4lAAAVAAAAAAAAAAAAAACAAcWcAABwcHQvc2xpZGVzL3NsaWRlNS54bWxQSwECFAMUAAAACAAMXoxdxh0vadMAAADNAQAAIAAAAAAAAAAAAAAAgAE5owAAcHB0L3NsaWRlcy9fcmVscy9zbGlkZTUueG1sLnJlbHNQSwECFAMUAAAACAAMXoxdbun3Pk4EAACwCQAAHwAAAAAAAAAAAAAAgAFKpAAAcHB0L25vdGVzU2xpZGVzL25vdGVzU2xpZGU1LnhtbFBLAQIUAxQAAAAIAAxejF0WgNEtzgAAAL4BAAAqAAAAAAAAAAAAAACAAdWoAABwcHQvbm90ZXNTbGlkZXMvX3JlbHMvbm90ZXNTbGlkZTUueG1sLnJlbHNQSwECFAMUAAAACAAMXoxdLIiHY4kGAACjNwAAFQAAAAAAAAAAAAAAgAHrqQAAcHB0L3NsaWRlcy9zbGlkZTYueG1sUEsBAhQDFAAAAAgADF6MXe60MTHSAAAAzQEAACAAAAAAAAAAAAAAAIABp7AAAHBwdC9zbGlkZXMvX3JlbHMvc2xpZGU2LnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXUaJhFGfAwAAHggAAB8AAAAAAAAAAAAAAIABt7EAAHBwdC9ub3Rlc1NsaWRlcy9ub3Rlc1NsaWRlNi54bWxQSwECFAMUAAAACAAMXoxdPinPdc4AAAC+AQAAKgAAAAAAAAAAAAAAgAGTtQAAcHB0L25vdGVzU2xpZGVzL19yZWxzL25vdGVzU2xpZGU2LnhtbC5yZWxzUEsBAhQDFAAAAAgADF6MXZTKTzhKBgAApTAAABUAAAAAAAAAAAAAAIABqbYAAHBwdC9zbGlkZXMvc2xpZGU3LnhtbFBLAQIUAxQAAAAIAAxejF3J0RSw0QAAAM0BAAAgAAAAAAAAAAAAAACAASa9AABwcHQvc2xpZGVzL19yZWxzL3NsaWRlNy54bWwucmVsc1BLAQIUAxQAAAAIAAxejF0kkC11BwMAAOkGAAAfAAAAAAAAAAAAAACAATW+AABwcHQvbm90ZXNTbGlkZXMvbm90ZXNTbGlkZTcueG1sUEsBAhQDFAAAAAgADF6MXRlM6vTOAAAAvgEAACoAAAAAAAAAAAAAAIABecEAAHBwdC9ub3Rlc1NsaWRlcy9fcmVscy9ub3Rlc1NsaWRlNy54bWwucmVsc1BLAQIUAxQAAAAIAAxejF1aoA6towUAAOMPAAAXAAAAAAAAAAAAAACAAY/CAABkb2NQcm9wcy90aHVtYm5haWwuanBlZ1BLBQYAAAAAQwBDAHcUAABnyAAAAAA=" download style="text-decoration:none;display:inline-flex;align-items:center">⬇ Download the PPT (.pptx, 7 slides + speaker notes)</a>
+    <button class="btn-ghost" id="copyScript" type="button">Copy the full speaker script</button>
+    <button class="btn-ghost" id="downloadScript" type="button">Download script (.txt)</button>
+    <span id="copyStatus" aria-live="polite"></span>
+  </div>
+
+  <article class="slide" data-script>
+    <div class="slide-head"><span class="no">SLIDE 1</span><h3>ClaimCheck — Squad 21, Insurance</h3><span class="time">0:00 – 0:30</span></div>
+    <p class="show-line"><b>Show:</b> Title slide only. One line under the title: “Am I covered? Answered in plain English, with the clause cited.”</p>
+    <div class="say">
+      <p>“Good evening everyone. We are Squad 21, the Insurance squad, and we are building <b>ClaimCheck</b>.</p>
+      <p>ClaimCheck answers one question — <b>‘Am I covered for this?’</b> — in plain English, with the exact policy clause cited, <b>before</b> the customer lodges a claim. In the next nine minutes I’ll cover the problem we picked, the agent we’re building, and the architecture of how it will actually work.”</p>
+    </div>
+  </article>
+
+  <article class="slide" data-script>
+    <div class="slide-head"><span class="no">SLIDE 2</span><h3>1 · The problem we picked</h3><span class="time">0:30 – 2:00</span></div>
+    <p class="show-line"><b>Show:</b> Three pain points — buried wording, lodging blind, call-centre repeat questions. Keep this slide text-light.</p>
+    <div class="say">
+      <p>“When something goes wrong — a car hit in a car park, a burst pipe, a stolen phone — the customer’s first question is never ‘how do I fill in the form?’ It is ‘<b>am I even covered?</b>’</p>
+      <p>Today that answer is buried. Cover, exclusions and excess sit in different sections of a long policy document, in insurer language. The one line that decides your claim — for example, that theft is only covered from a <b>locked</b> vehicle — is hidden among hundreds of lines.</p>
+      <p>So people guess. They lodge claims that were never covered and wait weeks for a rejection. Or they don’t claim at all for damage that <b>was</b> covered. And the call centre answers the same three questions on every call — is it covered, what’s my excess, what documents do I need — searching the same wording by hand.</p>
+      <p>We deliberately kept the scope narrow: <b>car and home insurance only, no health</b>, five synthetic policies, no real customer data. We are not building the claims decision. We are building the step <b>before</b> the claim.”</p>
+    </div>
+  </article>
+
+  <article class="slide" data-script>
+    <div class="slide-head"><span class="no">SLIDE 3</span><h3>2 · The agent we’re building</h3><span class="time">2:00 – 3:30</span></div>
+    <p class="show-line"><b>Show:</b> The demo UI (this page, Demo UI section) or a screenshot of it. Point at the dropdown, then the “Try these” prompts.</p>
+    <div class="say">
+      <p>“This is ClaimCheck. We are reusing the simple agent UI TrendyTech taught us — the same layout as ClaimSense Insights — instead of reinventing the wheel.</p>
+      <p>The difference is who logs in. Here, each login is a <b>policyholder</b> — one person with motor comprehensive, another with home contents, another with third-party only. Selecting the user locks the session to <b>that person’s one policy</b>. Then they just describe what happened, in their own words, or click one of the example questions.</p>
+      <p>The agent answers in exactly one of three ways: <b>Likely covered. Likely not covered. Needs human review.</b> The word ‘likely’ is deliberate — the insurer makes the final decision, not us. Every answer shows <b>why</b>, quotes the <b>exact clause</b>, states the <b>excess</b>, and lists the <b>next steps</b>. And if it is likely covered, the agent drafts the First Notice of Loss for the user to review. There is no submit button — a human always reviews next.”</p>
+    </div>
+  </article>
+
+  <article class="slide" data-script>
+    <div class="slide-head"><span class="no">SLIDE 4</span><h3>3 · Solution architecture</h3><span class="time">3:30 – 6:00</span></div>
+    <p class="show-line"><b>Show:</b> The architecture diagram — offline lane on top, online lane below. Walk left to right; use the “Walk through it” button on this page if presenting from here.</p>
+    <div class="say">
+      <p>“Now, how it will actually work. There are two halves.</p>
+      <p><b>Offline, once:</b> our five synthetic policies — P1 to P5, car and home — are chunked <b>by clause</b>, embedded, and stored in <b>Chroma</b>, a persistent vector store. Every chunk carries metadata: which policy, which section, which clause number. We chose Chroma over FAISS for one decisive reason — <b>native metadata filtering</b>. The agent must only ever retrieve from the logged-in user’s policy, and Chroma enforces that filter itself. Our corpus is tiny, around 150 to 200 chunks, so FAISS’s speed advantage buys us nothing.</p>
+      <p><b>Online, per question:</b> Streamlit is only the UI — it never calls the LLM directly. It talks to <b>FastAPI</b>, and the policy scope is locked there, in code, from the login. The LLM cannot change it — exactly like the staff role in ClaimSense, where the agent could never see tables outside its role.</p>
+      <p>Inside, there is <b>one agent</b> — a LangChain agent on GPT-6 Luna — surrounded by deterministic code. That is the core design decision: <b>the agent is the only step allowed to be creative; everything around it checks its work.</b>”</p>
+    </div>
+  </article>
+
+  <article class="slide" data-script>
+    <div class="slide-head"><span class="no">SLIDE 5</span><h3>How one question flows through</h3><span class="time">6:00 – 7:30</span></div>
+    <p class="show-line"><b>Show:</b> Run the demo — the interactive mock on this page, or the live Streamlit app if the Week 1 build is ready. P1 login, “My car was hit in a car park” (Likely covered, Clause 4.2, $650), then “My phone was stolen from my unlocked car” (Likely not covered, Clause 5.1). Ninety seconds, two cases, in that order.</p>
+    <div class="say">
+      <p>“Let me show one question end to end. I log in as our motor comprehensive customer and say: <b>‘My car was hit in a car park, rear bumper cracked.’</b></p>
+      <p>Watch the workflow steps stream. First, code loads the policy scope. Then the agent runs: it has enough detail, so it calls its tools — <b><span class="mono">search_policy</span></b> retrieves the top five clauses from <b>this policy only</b>, and <b><span class="mono">get_excess</span></b> fetches the excess. Then code — not the LLM — verifies the evidence: the citation must be a clause that was actually retrieved. The answer: <b>Likely covered, Clause 4.2, Accidental Damage, $650 excess</b>, with next steps and an FNOL draft ready to review.</p>
+      <p>Second case, same customer: <b>‘My phone was stolen from my unlocked car.’</b> This time the agent retrieves the exclusion — <b>Clause 5.1, theft from an unlocked vehicle</b> — and answers <b>Likely not covered</b>, plainly, with the clause. That honest ‘no’, in seconds, is exactly the rejection letter and the wasted weeks we are removing.</p>
+      <p>And if the facts are missing or the wording is ambiguous — flood or storm surge — the agent asks one clarifying question or escalates to <b>Needs human review</b>. It never guesses.”</p>
+    </div>
+  </article>
+
+  <article class="slide" data-script>
+    <div class="slide-head"><span class="no">SLIDE 6</span><h3>Why you can trust the answer</h3><span class="time">7:30 – 8:30</span></div>
+    <p class="show-line"><b>Show:</b> Four trust points — citations, guardrail check, evals, cost logging.</p>
+    <div class="say">
+      <p>“Four things keep this honest. <b>One:</b> no citation, no answer — every coverage statement quotes a retrieved clause, and if the policy doesn’t state it, the agent must say ‘Not stated in this policy.’ <b>Two:</b> the agent is never trusted — code re-checks every citation and the outcome wording before the user sees anything. <b>Three:</b> we test against <b>15 eval cases</b> where the expected outcome, clause and excess are fixed in advance — a case passes only if all three match with no invented clause. <b>Four:</b> every call logs its <b>tokens and cost</b>, so we can state exactly what each answer cost to produce on GPT-6 Luna.</p>
+      <p>The concepts this exercises are tool calling, agentic RAG, structured output for the FNOL draft, and cost optimisation — each one visible in the workflow you just saw, not just claimed on a slide.”</p>
+    </div>
+  </article>
+
+  <article class="slide" data-script>
+    <div class="slide-head"><span class="no">SLIDE 7</span><h3>Where we go next</h3><span class="time">8:30 – 9:30</span></div>
+    <p class="show-line"><b>Show:</b> Roadmap — Week 1 MVP, Week 2 memory + MCP + full eval report, then close on the one-line promise.</p>
+    <div class="say">
+      <p>“Where we are: the five policies are written, the design and the 15 eval cases are done, and the Week 1 build connects the four tools end to end — Streamlit, FastAPI, LangChain, Chroma. Next we add conversation memory and MCP, and publish the full 15-case eval report as our quality proof.</p>
+      <p>To close: ClaimCheck takes the hardest question in insurance — ‘am I covered?’ — and answers it in seconds, in plain English, <b>with the clause to prove it</b>. Thank you — we’re happy to take questions.”</p>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Q&A ================= -->
+<section id="qa">
+  <div class="sec-head"><span class="sec-num">Q&amp;A</span><h2>Questions they may ask — and the straight answer</h2></div>
+  <p class="sec-sub">Answer the question asked, in one or two sentences, then stop. Where something is genuinely undecided, say so — the panel respects a named open decision far more than a bluff.</p>
+
+  <details><summary>Why not just put the policy PDF into ChatGPT?</summary>
+    <div class="qa">Three reasons. <b>Scope:</b> a general chatbot can mix clauses from policies the user doesn’t hold — ours is filtered to the logged-in policy in code, and the LLM cannot widen it. <b>Evidence:</b> every answer must cite a retrieved clause, and code verifies the citation before display. <b>Measurement:</b> we have 15 eval cases with fixed expected outcomes, clauses and excesses, plus token and cost logging per call. A pasted PDF gives none of those guarantees.</div></details>
+
+  <details><summary>Why Chroma and not FAISS?</summary>
+    <div class="qa">Our corpus is about 150–200 chunks, so FAISS’s speed advantage is irrelevant. What we depend on is <b>metadata filtering by <code>policy_id</code></b> and <b>built-in persistence</b> — Chroma does both natively; FAISS would need a separate docstore, manual filtering and manual save/load, which is extra code and extra bugs. If the corpus ever grows to thousands of policies, we would revisit it.</div></details>
+
+  <details><summary>What stops the agent inventing a clause?</summary>
+    <div class="qa">Layers, not one trick. The system prompt restricts it to retrieved clauses. Retrieval is filtered to the one policy, and weak matches must be answered with “Not stated in this policy.” Then <b>code re-checks</b>: every citation must match a clause that was actually retrieved, from the right policy, and the outcome must be one of the three fixed wordings — otherwise the answer is downgraded to <b>Needs human review</b>. Finally, the eval cases fail any run with a hallucinated clause, so we measure it.</div></details>
+
+  <details><summary>Is this making the claims decision?</summary>
+    <div class="qa">No — deliberately. The outcomes are <b>Likely</b> covered / <b>Likely</b> not covered / Needs human review, every answer carries “General information only — final decision by the insurer,” and the FNOL is a <b>draft</b> the user reviews. There is no submit button. We built the step before the claim, with a human always next.</div></details>
+
+  <details><summary>Why synthetic policies? Why no health?</summary>
+    <div class="qa">Synthetic data means no real insurer wording and no personal data in the repo, the demo or the evals — and clause numbers we control, so every citation can be checked exactly. Health was a team decision on 6 December: car and home only for the MVP, because mixing health in would double the policy types before the core loop is proven.</div></details>
+
+  <details><summary>What does each answer cost?</summary>
+    <div class="qa">We log tokens and USD cost on every call and show the session total in the UI. The model is <b>GPT-6 Luna</b> at $0.10 per million input tokens and $0.50 per million output, and each squad member has $20 of credit — so cost per answer is a measured number we can quote from the log, not an estimate. Keeping retrieval to the top 5 clauses of one policy is also what keeps the prompt small.</div></details>
+
+  <details><summary>What happens when the user gives too little detail?</summary>
+    <div class="qa">The agent asks <b>one</b> follow-up question — what happened, when, what was damaged — and calls no tools until the incident is described. That behaviour is itself an eval case (E15: “my car is damaged” must trigger a question, not a guess).</div></details>
+
+  <details><summary>How do you know it works? What’s your pass rate?</summary>
+    <div class="qa">Honest answer: the 15 eval cases are written with expected outcome, clause and excess fixed in advance; E01–E05 are the first manual run, and the full 15-case report is our Week 2 deliverable. We won’t quote a pass rate we haven’t measured. Two cases also carry open team decisions we will settle before running them — E07, whether windscreen has its own excess or the standard $650, and E14, the expected wording for an unlisted driver under 25.</div></details>
+
+  <details><summary>What’s next after Week 1?</summary>
+    <div class="qa">Conversation memory so follow-ups carry context properly, MCP to expose the tools the standard way, and the full eval report with guardrails proven by numbers rather than claimed. Only after that would we widen beyond five policies.</div></details>
+</section>
+
+<!-- ================= CHECKLIST ================= -->
+<section id="checklist">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Before the session — run through this once</h2></div>
+  <p class="sec-sub">Five quiet minutes now beats one loud minute on stage. Tick these off in order.</p>
+  <ul class="checklist">
+    <li><b>Decide tonight’s demo source honestly:</b> if the Week 1 app is built and tested, start FastAPI first, check <code>GET /health</code> returns ok, then <code>streamlit run app.py</code> and open <code>localhost:8501</code>. If it is not ready yet, present the interactive mock on this page and say so — Sumit asked for a clear explanation, not a finished product.</li>
+    <li><b>If demoing live, verify the ingest first:</b> policies copied into the repo’s <code>data/policies/</code>, Chroma collection <code>claimcheck_policies</code> built with its chunk count checked. Do not re-ingest on stage.</li>
+    <li><b>Rehearse the two demo cases in order:</b> car-park damage → Likely covered, Clause 4.2, $650. Phone from unlocked car → Likely not covered, Clause 5.1. Nothing else in the 90-second demo.</li>
+    <li><b>Keys and repo hygiene:</b> API key in <code>.env</code> only, <code>.env</code> in <code>.gitignore</code>, nothing secret on screen or in the slides.</li>
+    <li><b>Fallback ready:</b> screenshots of both demo answers and the architecture diagram open in a tab, in case the live app or network misbehaves.</li>
+    <li><b>Know your open decisions cold:</b> E07 windscreen excess and E14 under-25 wording — name them before anyone asks.</li>
+    <li><b>Close on the promise, then stop talking:</b> “Am I covered — answered in seconds, in plain English, with the clause to prove it.”</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ClaimCheck · Squad 21 (Insurance) · TrendyTech Session 13</span>
+    <span>Synthetic policies only · General information, not financial or legal advice · Final decision by the insurer</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- architecture walkthrough ---------- */
+  var nodes = Array.prototype.slice.call(document.querySelectorAll("#flowOffline .node, #flowOnline .node"));
+  var caption = document.getElementById("archCaption");
+  var playBtn = document.getElementById("playArch");
+  var timer = null, idx = -1;
+  function showNode(i){
+    nodes.forEach(function(n,j){ n.classList.toggle("lit", j===i); });
+    if(i>=0 && nodes[i]) caption.innerHTML = "Step " + (i+1) + " of " + nodes.length + " — " + nodes[i].getAttribute("data-cap");
+  }
+  function stopWalk(){
+    if(timer){ clearInterval(timer); timer=null; }
+    playBtn.textContent = "▶ Walk through it step by step";
+  }
+  playBtn.addEventListener("click", function(){
+    if(timer){ stopWalk(); return; }
+    idx = -1;
+    playBtn.textContent = "■ Stop the walkthrough";
+    var step = function(){
+      idx++;
+      if(idx >= nodes.length){ stopWalk(); showNode(-1); caption.innerHTML = "<b>That is the whole flow</b> — policies prepared once, then one agent inside checked, deterministic code for every question."; return; }
+      showNode(idx);
+      if(reduced){ /* still step, just without the lift animation (CSS handles it) */ }
+    };
+    step();
+    timer = setInterval(step, 3400);
+  });
+  nodes.forEach(function(n,i){
+    n.setAttribute("tabindex","0");
+    n.addEventListener("click", function(){ stopWalk(); showNode(i); });
+    n.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); stopWalk(); showNode(i);} });
+  });
+
+  /* ---------- demo data: scripted from eval cases E01-E15 ---------- */
+  var USERS = [
+    { id:"aarav", label:"Aarav (motor comprehensive)", policy:"P1", policyName:"P1 · Motor Comprehensive — Standard", excess:"$650 standard excess",
+      blurb:"Accidental damage, theft, hail, windscreen. Theft only from a locked vehicle.",
+      scenarios:[
+        { q:"My car was hit in a car park, rear bumper cracked", keys:["car park","bumper","hit","parked","accident","crash","dent"],
+          outcome:"Likely covered", cls:"yes",
+          why:"Accidental damage to your car is covered under this policy. You found it parked like that, so note the time and place as best you can — the excess applies per claim.",
+          cite:"P1 Motor Comprehensive — Clause 4.2, Accidental Damage", excess:"$650",
+          next:["Take photos of the damage and the car park location","Do not repair before inspection","Keep the parking receipt if you have it"],
+          fnol:true },
+        { q:"My phone was stolen from my unlocked car", keys:["phone","unlocked","stolen from"],
+          outcome:"Likely not covered", cls:"no",
+          why:"Theft from an unlocked vehicle is excluded under this policy — theft cover applies only where the vehicle was locked. Lodging this as a motor claim would most likely end in rejection.",
+          cite:"P1 Motor Comprehensive — Clause 5.1, Exclusions: Theft from Unlocked Vehicle", excess:"No excess — no cover",
+          next:["Report the theft to police","Check a home contents policy (P4) for portable items, if you hold one","Do not submit a motor claim for this item"],
+          fnol:false },
+        { q:"Hail damaged my roof and bonnet last night", keys:["hail","storm","bonnet"],
+          outcome:"Likely covered", cls:"yes",
+          why:"Hail and storm damage to your car is covered under this policy, subject to the standard excess.",
+          cite:"P1 Motor Comprehensive — Clause 4.4, Hail and Storm", excess:"$650",
+          next:["Photograph the roof and bonnet damage","Note the date and suburb of the storm","Do not repair before inspection"],
+          fnol:true }
+      ]},
+    { id:"rohan", label:"Rohan (third party only)", policy:"P2", policyName:"P2 · Motor Third Party Property", excess:"$500 standard excess",
+      blurb:"Damage you cause to someone else's property only. Your own car is not covered.",
+      scenarios:[
+        { q:"I reversed into someone's fence and broke it", keys:["fence","someone","reversed","their"],
+          outcome:"Likely covered", cls:"yes",
+          why:"Damage you cause to someone else's property is exactly what this policy covers, subject to the excess.",
+          cite:"P2 Motor Third Party Property — Clause 3.1, Third Party Property Damage", excess:"$500",
+          next:["Exchange details with the fence owner","Photograph the damage","Do not admit liability in writing — let the insurer handle it"],
+          fnol:true },
+        { q:"I damaged my own car, no one else was involved", keys:["own car","my car","myself","no one"],
+          outcome:"Likely not covered", cls:"no",
+          why:"This policy covers damage to other people's property only. Damage to your own vehicle is excluded — there is no theft, hail or accidental-damage cover on P2.",
+          cite:"P2 Motor Third Party Property — Clause 3.2, Exclusions: Own Vehicle", excess:"No excess — no cover",
+          next:["Get a repair quote and pay directly, or","Consider comprehensive cover (P1) for future incidents"],
+          fnol:false }
+      ]},
+    { id:"kabir", label:"Kabir (home building)", policy:"P3", policyName:"P3 · Home Building Only", excess:"$750 standard excess",
+      blurb:"The building itself — fire, storm, burst pipe. Contents are not covered.",
+      scenarios:[
+        { q:"Water flooded my home — I'm not sure if it was flood or storm surge", keys:["flood","surge","water"],
+          outcome:"Needs human review", cls:"maybe",
+          why:"Whether this is covered turns on the cause: flood in the first 72 hours of cover is excluded, while storm damage is treated differently. The facts here are unclear, so this must be assessed by a person rather than decided by the agent.",
+          cite:"P3 Home Building Only — Clause 5.2, Exclusions: Flood First 72 Hours", excess:"$750 if covered",
+          next:["Photograph water lines and damage before cleaning up","Note when water first entered and from where","A claims assessor will confirm the cause"],
+          fnol:true },
+        { q:"A fire damaged my furniture and TV, the building is fine", keys:["furniture","tv","contents","sofa"],
+          outcome:"Likely not covered", cls:"no",
+          why:"This policy insures the building only. Contents — furniture, TV and belongings — are excluded, even when the cause is fire.",
+          cite:"P3 Home Building Only — Clause 5.1, Exclusions: Contents", excess:"No excess — no cover under P3",
+          next:["Check whether you hold a contents policy (P4) or combined cover (P5)","List and photograph the damaged items either way"],
+          fnol:false }
+      ]},
+    { id:"priya", label:"Priya (home contents)", policy:"P4", policyName:"P4 · Home Contents Only", excess:"$500 standard excess",
+      blurb:"Your belongings — fire, storm, theft from a locked home. The building is not covered.",
+      scenarios:[
+        { q:"Someone broke into my locked home and stole the TV", keys:["broke","locked home","tv","stole","theft"],
+          outcome:"Likely covered", cls:"yes",
+          why:"Theft of contents from a locked home is covered under this policy, subject to the excess. Signs of forced entry help the claim.",
+          cite:"P4 Home Contents Only — Clause 4.2, Contents: Theft from Locked Home", excess:"$500",
+          next:["Report the break-in to police and keep the report number","Photograph the entry point and list stolen items","Gather receipts or photos of the TV if you have them"],
+          fnol:true },
+        { q:"My laptop was stolen while the house was unlocked", keys:["laptop","unlocked"],
+          outcome:"Likely not covered", cls:"no",
+          why:"Theft from an unlocked home is excluded under this policy — contents theft cover requires the home to have been locked.",
+          cite:"P4 Home Contents Only — Clause 5.2, Exclusions: Theft from Unlocked Home", excess:"No excess — no cover",
+          next:["Still report the theft to police","Check any portable-items cover you may hold elsewhere"],
+          fnol:false }
+      ]},
+    { id:"meera", label:"Meera (building + contents)", policy:"P5", policyName:"P5 · Home Building + Contents Combined", excess:"$750 building / $500 contents excess",
+      blurb:"Building and contents in one policy, with the same exclusions as P3 + P4.",
+      scenarios:[
+        { q:"A burst pipe damaged my kitchen floor and the contents on it", keys:["burst","pipe","kitchen","water"],
+          outcome:"Likely covered", cls:"yes",
+          why:"Water damage from a burst pipe is covered for both the building and the contents under this combined policy — the building excess and contents excess each apply to their part.",
+          cite:"P5 Home Building + Contents — Clause 4.2, Water (Burst Pipe)", excess:"$750 building / $500 contents",
+          next:["Turn off the water and photograph the pipe and damage","Keep the plumber's report — it proves the cause","Do not discard damaged contents before assessment"],
+          fnol:true },
+        { q:"Flood water entered my home two days after my cover started", keys:["flood","two days","started"],
+          outcome:"Needs human review", cls:"maybe",
+          why:"Flood in the first 72 hours of cover is excluded on the building side of this policy, and two days is inside that window — but the exact start time and cause decide it, so a person must confirm the facts rather than the agent deciding.",
+          cite:"P5 Home Building + Contents — Clause 5.2, Exclusions: Flood First 72 Hours", excess:"$750 building if covered",
+          next:["Note the exact time cover started and water entered","Photograph water lines before cleaning up","An assessor will confirm cause and timing"],
+          fnol:true }
+      ]}
+  ];
+
+  var select = document.getElementById("userSelect");
+  var policyCard = document.getElementById("policyCard");
+  var tryList = document.getElementById("tryList");
+  var chat = document.getElementById("chat");
+  var current = USERS[0];
+  var busy = false;
+
+  USERS.forEach(function(u){
+    var opt = document.createElement("option");
+    opt.value = u.id; opt.textContent = u.label;
+    select.appendChild(opt);
+  });
+
+  function renderUser(){
+    policyCard.innerHTML = "<b>" + current.policyName + "</b>" + current.blurb +
+      "<br><span class=\"ex\">" + current.excess + "</span>";
+    tryList.innerHTML = "";
+    current.scenarios.forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "try"; b.textContent = s.q;
+      b.addEventListener("click", function(){ ask(s.q, s); });
+      tryList.appendChild(b);
+    });
+  }
+  select.addEventListener("change", function(){
+    current = USERS.filter(function(u){ return u.id === select.value; })[0] || USERS[0];
+    renderUser();
+    chat.innerHTML = "<p class=\"chat-empty\">Logged in as " + current.label + ".<br>Policy scope locked to " + current.policy + " — pick a question on the left.</p>";
+  });
+  renderUser();
+
+  function esc(t){ var d=document.createElement("div"); d.textContent=t; return d.innerHTML; }
+
+  function ask(question, scenario){
+    if(busy) return;
+    busy = true;
+    var empty = document.getElementById("chatEmpty");
+    if(empty) empty.remove();
+    var note = chat.querySelector(".chat-empty"); if(note) note.remove();
+
+    var userMsg = document.createElement("div");
+    userMsg.className = "msg-user";
+    userMsg.innerHTML = "<b>" + esc(current.label.split(" (")[0]) + ":</b> " + esc(question);
+    chat.appendChild(userMsg);
+
+    var agentMsg = document.createElement("div");
+    agentMsg.className = "msg-agent";
+    var stepsHtml = [
+      "1. load_policy · code — scope locked to <b>" + current.policy + "</b> <span class=\"ok\">✓</span>",
+      "2. coverage_agent · AGENT — incident described, calling tools",
+      "3. search_policy · tool — top 5 clauses from " + current.policy + " only <span class=\"ok\">✓</span>",
+      "4. get_excess · tool — " + esc(scenario.excess) + " <span class=\"ok\">✓</span>",
+      "5. check_evidence · code — citation verified against retrieved clauses <span class=\"ok\">✓</span>",
+      "6. format_and_log · code — answer structured, tokens + cost logged <span class=\"ok\">✓</span>"
+    ];
+    agentMsg.innerHTML = "<ul class=\"run-steps\">" + stepsHtml.map(function(s){ return "<li>" + s + "</li>"; }).join("") + "</ul>" +
+      "<div class=\"answer-card\">" +
+        "<p class=\"outcome " + scenario.cls + "\">Outcome: " + scenario.outcome + "</p>" +
+        "<p>" + esc(scenario.why) + "</p>" +
+        "<div class=\"citation\"><b>Clause cited:</b> " + esc(scenario.cite) + "</div>" +
+        "<div class=\"answer-meta\"><span>Excess: <b>" + esc(scenario.excess) + "</b></span>" +
+        (scenario.fnol ? "<span>FNOL draft: <b>ready to review</b></span>" : "<span>FNOL draft: <b>not offered</b></span>") +
+        "<span>Policy: <b>" + current.policy + "</b></span></div>" +
+        "<ul class=\"next-steps\">" + scenario.next.map(function(n){ return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
+        "<p class=\"disclaimer\">General information only, not financial or legal advice. Final decision by the insurer.</p>" +
+      "</div>";
+    chat.appendChild(agentMsg);
+    agentMsg.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+
+    var lis = agentMsg.querySelectorAll(".run-steps li");
+    var card = agentMsg.querySelector(".answer-card");
+    var delay = reduced ? 0 : 420;
+    lis.forEach(function(li, i){
+      setTimeout(function(){ li.classList.add("show"); }, delay * i);
+    });
+    setTimeout(function(){ card.classList.add("show"); busy = false; }, delay * lis.length + (reduced ? 0 : 150));
+  }
+
+  document.getElementById("chatForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = document.getElementById("chatInput");
+    var q = input.value.trim();
+    if(!q) return;
+    input.value = "";
+    var lower = q.toLowerCase();
+    var match = null, best = 0;
+    current.scenarios.forEach(function(s){
+      var score = 0;
+      s.keys.forEach(function(k){ if(lower.indexOf(k) !== -1) score++; });
+      if(score > best){ best = score; match = s; }
+    });
+    if(match && best > 0){ ask(q, match); return; }
+    ask(q, {
+      outcome:"Needs human review", cls:"maybe",
+      why:"I could not match that to a clause in " + current.policy + " with enough confidence, so I will not guess. In the live agent this is where I would ask one clarifying question — what happened, when, and what was damaged — then search again.",
+      cite:"Not stated in this policy — no clause retrieved with confidence",
+      excess:"—",
+      next:["Add when it happened and what was damaged","Or pick one of the “Try these” questions to see a full answer"],
+      fnol:false
+    });
+  });
+
+  /* ---------- speaker script copy / download ---------- */
+  function buildScript(){
+    var lines = ["ClaimCheck — Squad 21 (Insurance) · Session 13 speaker script", "Total: about 9 minutes 30 seconds (slot: 8–10 minutes)", ""];
+    document.querySelectorAll("[data-script]").forEach(function(slide){
+      var head = slide.querySelector(".slide-head");
+      lines.push(head.querySelector(".no").textContent + " — " + head.querySelector("h3").textContent + "  [" + head.querySelector(".time").textContent + "]");
+      lines.push(slide.querySelector(".show-line").textContent.trim());
+      lines.push("");
+      slide.querySelectorAll(".say p").forEach(function(p){
+        lines.push(p.textContent.replace(/\s+/g," ").trim());
+        lines.push("");
+      });
+      lines.push("----");
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+  var copyStatus = document.getElementById("copyStatus");
+  document.getElementById("copyScript").addEventListener("click", function(){
+    var text = buildScript();
+    function done(){ copyStatus.textContent = "Copied — paste it into your speaker notes."; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ copyStatus.textContent = "Copy was blocked — use Download instead."; });
+    } else {
+      copyStatus.textContent = "Copy is not available here — use Download instead.";
+    }
+  });
+  document.getElementById("downloadScript").addEventListener("click", function(){
+    var blob = new Blob([buildScript()], { type:"text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "ClaimCheck-Session-13-speaker-script.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    copyStatus.textContent = "Downloaded ClaimCheck-Session-13-speaker-script.txt";
+  });
+})();
+</script>
+</body>
+</html>
