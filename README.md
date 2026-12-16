@@ -83,7 +83,7 @@ section, clause number and score.
 ### "Not stated in this policy" threshold
 
 If the best reranked score is below the threshold, `search_policy` returns no chunks and `not_stated: true`, and
-the agent says "Not stated in this policy." **Current value: -8.61**, calibrated 14 Dec 2026 on Venkat's laptop
+the agent says "Not stated in this policy." **Current value: -8.61**, calibrated on laptop
 (bge-small + bm25 + ms-marco-MiniLM-L-6-v2): in-scope min -7.372 (E01), out-of-scope max -9.849. The old
 provisional -4.0 would have blocked E01, E10, E04 and E13, which the policies do answer.
 
@@ -106,7 +106,7 @@ motor flow use.
 | v2 | v1's job plus working steps and the fixed answer format (Outcome / Why / Clause cited / Excess / Next steps) |
 | v3 (current, 14 Dec 2026) | v2 plus the selected policy's facts and a rule for property the policy does not insure |
 
-**What changed in v3, and why.** On 14 Dec Venkat chose P5 (home building and contents) and asked "My car was drowned,
+**What changed in v3, and why.** chose P5 (home building and contents) and asked "My car was drowned,
 was it covered?". v2 asked whether it was flood or a burst pipe, then answered Needs human review with "Not stated in
 this policy" and the home excess. The right answer is Likely not covered, because a home policy does not insure a car.
 v2 had no rule for that, and the agent did not know what kind of policy it was reading. v3 changes two things:
@@ -173,11 +173,11 @@ definitions, and no excess amount. `--scope` runs only these, `--with-scope` run
 
 ## What has and has not been run
 
-**13 Dec 2026, build environment:** `python -m api.ingest --dry-run` on the real P1–P5 (all checks pass) and
+** build environment:** `python -m api.ingest --dry-run` on the real P1–P5 (all checks pass) and
 `pytest` (37 passed). The tests use the real policy files and a real in-memory Qdrant, but stand-in
 embedding/rerank models and a scripted LLM, so they prove the code paths, not retrieval quality or answer quality.
 
-**14 Dec 2026, Venkat's laptop (real models, no LLM):**
+****
 - `python -m api.ingest`: 72 points indexed (47 clause chunks, 25 sections), all checks passed.
 - `python -m evals.calibrate_threshold`: threshold set to -8.61 (see "Not stated" threshold above).
 - `python -m evals.retrieval_eval`: expected clause in the top 5 for **12/12** ready cases, mean reciprocal rank
@@ -186,10 +186,10 @@ embedding/rerank models and a scripted LLM, so they prove the code paths, not re
   (the message mentions the floor and contents). The scoring still expects 4.2 only, because E03's expected
   citation is P5, 4.2; change that only if the team changes the eval.
 
-**14 Dec 2026, build environment:** prompt v3 and S01-S04 added; `pytest` 47 passed (scripted LLM, so this proves
+** build environment:** prompt v3 and S01-S04 added; `pytest` 47 passed (scripted LLM, so this proves
 the wiring and the scoring, not what a real LLM answers). v3 has not been run with a real LLM yet.
 
-**14 Dec 2026, Venkat's laptop, Streamlit app with gpt-6-luna and prompt v2:** a few chats on P5 (a burst pipe
+**Streamlit app with gpt-6-luna and prompt v2:** a few chats on P5 (a burst pipe
 question, then "my car was drowned", which led to v3). No scores were recorded from these.
 
 **Not run yet:** the motor flow with a real LLM (`python -m evals.motor_flow`), the eval cases
