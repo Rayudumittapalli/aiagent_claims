@@ -1,0 +1,14 @@
+# secrets
+.env
+
+# built by `python -m api.ingest` (rebuild it, don't commit it)
+data/qdrant_db/
+
+# local logs and caches
+logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.DS_Store

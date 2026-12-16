@@ -1,0 +1,353 @@
+[
+  {
+    "policy_id": "P1",
+    "policy_name": "Motor Comprehensive \u2014 Standard",
+    "type": "Car (motor)",
+    "standard_excess": "$650",
+    "excess_aud": {
+      "standard": 650
+    },
+    "excess_clause": "6.1",
+    "cover_summary": [
+      "Accidental Damage",
+      "Theft",
+      "Hail and Storm",
+      "Windscreen",
+      "Third-Party Property Damage"
+    ],
+    "clauses": [
+      {
+        "clause_id": "4.1",
+        "title": "What this policy covers (summary)",
+        "section": "Cover",
+        "type": "cover",
+        "flag": "ADDED"
+      },
+      {
+        "clause_id": "4.2",
+        "title": "Accidental Damage",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "4.3",
+        "title": "Theft",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "4.4",
+        "title": "Hail and Storm",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "4.5",
+        "title": "Windscreen",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "4.6",
+        "title": "Third-Party Property Damage",
+        "section": "Cover",
+        "type": "cover",
+        "flag": "ADDED"
+      },
+      {
+        "clause_id": "5.1",
+        "title": "Exclusions: Theft from Unlocked Vehicle",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.2",
+        "title": "Exclusions: Wear and Tear",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.3",
+        "title": "Exclusions: Driver Under 25",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.4",
+        "title": "Exclusions: Flood in First 72 Hours",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": "ADDED"
+      },
+      {
+        "clause_id": "6.1",
+        "title": "Excess",
+        "section": "Excess",
+        "type": "excess",
+        "flag": null
+      }
+    ],
+    "source_file": "P1-motor-comprehensive.md"
+  },
+  {
+    "policy_id": "P2",
+    "policy_name": "Motor Third Party Property",
+    "type": "Car (motor)",
+    "standard_excess": "$500",
+    "excess_aud": {
+      "standard": 500
+    },
+    "excess_clause": "6.1",
+    "cover_summary": [
+      "Third Party Property Damage"
+    ],
+    "clauses": [
+      {
+        "clause_id": "3.1",
+        "title": "Third Party Property Damage",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "3.2",
+        "title": "Exclusions: Own Vehicle",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "6.1",
+        "title": "Excess",
+        "section": "Excess",
+        "type": "excess",
+        "flag": null
+      }
+    ],
+    "source_file": "P2-motor-third-party-property.md"
+  },
+  {
+    "policy_id": "P3",
+    "policy_name": "Home Building Only",
+    "type": "Home",
+    "standard_excess": "$750",
+    "excess_aud": {
+      "standard": 750
+    },
+    "excess_clause": "6.1",
+    "cover_summary": [
+      "Building: Fire and Storm",
+      "Building: Water (Burst Pipe)"
+    ],
+    "clauses": [
+      {
+        "clause_id": "4.1",
+        "title": "Building: Fire and Storm",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "4.2",
+        "title": "Building: Water (Burst Pipe)",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "5.1",
+        "title": "Exclusions: Contents",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.2",
+        "title": "Exclusions: Flood First 72 Hours",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.3",
+        "title": "Exclusions: Gradual Water Damage",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": "ADDED"
+      },
+      {
+        "clause_id": "6.1",
+        "title": "Excess",
+        "section": "Excess",
+        "type": "excess",
+        "flag": null
+      }
+    ],
+    "source_file": "P3-home-building-only.md"
+  },
+  {
+    "policy_id": "P4",
+    "policy_name": "Home Contents Only",
+    "type": "Home",
+    "standard_excess": "$500",
+    "excess_aud": {
+      "standard": 500
+    },
+    "excess_clause": "6.1",
+    "cover_summary": [
+      "Contents: Fire and Storm",
+      "Contents: Theft from Locked Home",
+      "Contents: Water (Burst Pipe)"
+    ],
+    "clauses": [
+      {
+        "clause_id": "4.1",
+        "title": "Contents: Fire and Storm",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "4.2",
+        "title": "Contents: Theft from Locked Home",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "4.3",
+        "title": "Contents: Water (Burst Pipe)",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "5.1",
+        "title": "Exclusions: Building",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.2",
+        "title": "Exclusions: Theft from Unlocked Home",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.3",
+        "title": "Exclusions: Flood First 72 Hours",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": "ADDED"
+      },
+      {
+        "clause_id": "6.1",
+        "title": "Excess",
+        "section": "Excess",
+        "type": "excess",
+        "flag": null
+      }
+    ],
+    "source_file": "P4-home-contents-only.md"
+  },
+  {
+    "policy_id": "P5",
+    "policy_name": "Home Building + Contents Combined",
+    "type": "Home",
+    "standard_excess": "$750 building / $500 contents",
+    "excess_aud": {
+      "building": 750,
+      "contents": 500
+    },
+    "excess_clause": "6.1",
+    "cover_summary": [
+      "Building: Fire and Storm",
+      "Building: Water (Burst Pipe)",
+      "Contents: Fire and Storm",
+      "Contents: Theft from Locked Home",
+      "Contents: Water (Burst Pipe)"
+    ],
+    "clauses": [
+      {
+        "clause_id": "4.1",
+        "title": "Building: Fire and Storm",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "4.2",
+        "title": "Building: Water (Burst Pipe)",
+        "section": "Cover",
+        "type": "cover",
+        "flag": null
+      },
+      {
+        "clause_id": "4.3",
+        "title": "Contents: Fire and Storm",
+        "section": "Cover",
+        "type": "cover",
+        "flag": "RENUMBERED"
+      },
+      {
+        "clause_id": "4.4",
+        "title": "Contents: Theft from Locked Home",
+        "section": "Cover",
+        "type": "cover",
+        "flag": "RENUMBERED"
+      },
+      {
+        "clause_id": "4.5",
+        "title": "Contents: Water (Burst Pipe)",
+        "section": "Cover",
+        "type": "cover",
+        "flag": "RENUMBERED"
+      },
+      {
+        "clause_id": "5.1",
+        "title": "Exclusions: Flood First 72 Hours",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.2",
+        "title": "Exclusions: Theft from Unlocked Home",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.3",
+        "title": "Exclusions: Gradual Water Damage",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "5.4",
+        "title": "Exclusions: Wear and Tear",
+        "section": "Exclusions",
+        "type": "exclusion",
+        "flag": null
+      },
+      {
+        "clause_id": "6.1",
+        "title": "Excess",
+        "section": "Excess",
+        "type": "excess",
+        "flag": null
+      }
+    ],
+    "source_file": "P5-home-building-contents-combined.md"
+  }
+]
